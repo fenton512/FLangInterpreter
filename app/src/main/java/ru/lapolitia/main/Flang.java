@@ -24,75 +24,126 @@ public class Flang {
 
     private static boolean hasError = false;
 
+    /** Which intermediate stage outputs to print. */
+    private record Stages(boolean lexer, boolean parser, boolean semantics) {}
+
+    private static final String USAGE = "Usage: ./run.sh [-l] [-p] [-s] [-v] [path]";
+
     public static void main(String[] args) throws IOException {
         Interpreter interpreter = new Interpreter();
-        boolean verbose = false;
+        boolean lexer = false;
+        boolean parser = false;
+        boolean semantics = false;
         String path = null;
+
         for (String arg : args) {
-            if (arg.equals("-v") || arg.equals("--verbose")) {
-                verbose = true;
-            } else if (path == null && !arg.startsWith("-")) {
-                path = arg;
-            } else {
-                System.out.println("Usage: ./run.sh [-v] [path]");
-                System.exit(64);
+            switch (arg) {
+                case "-l", "--lexer" -> lexer = true;
+                case "-p", "--parser" -> parser = true;
+                case "-s", "--semantics" -> semantics = true;
+                case "-v", "--verbose" -> {
+                    lexer = true;
+                    parser = true;
+                    semantics = true;
+                }
+                default -> {
+                    if (arg.startsWith("-") && arg.length() > 1) {
+                        // Combined short flags: -lps is the same as -l -p -s.
+                        for (int index = 1; index < arg.length(); index++) {
+                            switch (arg.charAt(index)) {
+                                case 'l' -> lexer = true;
+                                case 'p' -> parser = true;
+                                case 's' -> semantics = true;
+                                case 'v' -> {
+                                    lexer = true;
+                                    parser = true;
+                                    semantics = true;
+                                }
+                                default -> {
+                                    System.out.println(USAGE);
+                                    System.exit(64);
+                                }
+                            }
+                        }
+                    } else if (path == null) {
+                        path = arg;
+                    } else {
+                        System.out.println(USAGE);
+                        System.exit(64);
+                    }
+                }
             }
         }
 
+        Stages stages = new Stages(lexer, parser, semantics);
+
         if (path != null) {
-            runFile(path, interpreter, verbose);
+            runFile(path, interpreter, stages);
         } else {
-            runPrompt(interpreter, verbose);
+            runPrompt(interpreter, stages);
         }
     }
 
-    private static void runFile(String path, Interpreter interpreter, boolean verbose)
+    private static void runFile(String path, Interpreter interpreter, Stages stages)
             throws IOException {
         byte[] bytes = Files.readAllBytes(Paths.get(path));
-        run(new String(bytes, Charset.defaultCharset()), interpreter, true, verbose);
+        run(new String(bytes, Charset.defaultCharset()), interpreter, true, stages);
         if (hasError) System.exit(2);
     }
 
-    private static void runPrompt(Interpreter interpreter, boolean verbose) throws IOException {
+    private static void runPrompt(Interpreter interpreter, Stages stages) throws IOException {
         InputStreamReader input = new InputStreamReader(System.in);
         BufferedReader reader = new BufferedReader(input);
 
         while (true) {
             System.out.print("> ");
+            if (stages.lexer() || stages.parser() || stages.semantics()) {
+                // Stage sections are multi-line; start them on their own line.
+                System.out.println();
+            }
             String line = reader.readLine();
             if (line == null) break;
-            run(line, interpreter, false, verbose);
+            run(line, interpreter, false, stages);
             // to prevent killing the user session
             hasError = false;
         }
     }
 
     private static void run(
-            String sourceCode, Interpreter interpreter, boolean checkAndOptimize, boolean verbose) {
+            String sourceCode, Interpreter interpreter, boolean checkAndOptimize, Stages stages) {
         Parser parser = new Parser(sourceCode);
         try {
             var program = parser.parse();
+            boolean sectionPrinted = false;
+
+            if (stages.lexer()) {
+                sectionPrinted = printSection("=== Lexer: tokens ===", sectionPrinted);
+                parser.getTokens().forEach(System.out::println);
+            }
+
             if (parser.hasErrors()) {
-                if (verbose) {
+                if (stages.parser()) {
+                    printSection("=== Parser: AST ===", sectionPrinted);
                     System.out.println(AstPrinter.print(program));
                 }
                 hasError = true;
                 return;
             }
 
+            if (stages.parser()) {
+                sectionPrinted = printSection("=== Parser: AST ===", sectionPrinted);
+                System.out.println(AstPrinter.print(program));
+            }
+
             if (!checkAndOptimize) {
                 // Prompt mode is a persistent REPL, so static checks and optimizations are
                 // intentionally skipped: definitions from earlier lines are not in this program.
-                if (verbose) {
-                    System.out.println(AstPrinter.print(program));
-                }
+                // The semantics stage has no output here for the same reason.
+                if (sectionPrinted) System.out.println();
                 reportValues(interpreter.evaluateAll(program));
                 return;
             }
 
-            if (verbose) {
-                System.out.println(AstPrinter.print(program));
-            }
             var semanticErrors = new SemanticAnalyzer().analyze(program);
             if (!semanticErrors.isEmpty()) {
                 reportSemanticErrors(semanticErrors);
@@ -101,8 +152,8 @@ public class Flang {
 
             Program transformedProgram = (Program) program.accept(new ExpressionSimplifier());
             transformedProgram = (Program) transformedProgram.accept(new UnusedVariableRemover());
-            if (verbose) {
-                System.out.println(new String(new char[40]).replace('\0', '*'));
+            if (stages.semantics()) {
+                sectionPrinted = printSection("=== Semantics: optimized AST ===", sectionPrinted);
                 System.out.println(AstPrinter.print(transformedProgram));
             }
             semanticErrors = new SemanticAnalyzer().analyze(transformedProgram);
@@ -111,6 +162,7 @@ public class Flang {
                 return;
             }
 
+            if (sectionPrinted) System.out.println();
             reportValues(interpreter.evaluateAll(transformedProgram));
 
         } catch (java.io.IOException e) {
@@ -121,6 +173,15 @@ public class Flang {
                     "Runtime error " + formatLocation(e.position()) + ": " + e.getMessage());
             hasError = true;
         }
+    }
+
+    /** Prints a section heading, separated from a previously printed section by a blank line. */
+    private static boolean printSection(String heading, boolean sectionPrinted) {
+        if (sectionPrinted) {
+            System.out.println();
+        }
+        System.out.println(heading);
+        return true;
     }
 
     private static void reportValues(List<Value> results) {

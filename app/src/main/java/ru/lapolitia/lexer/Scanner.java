@@ -65,13 +65,21 @@ public class Scanner implements Lexer {
         return List.copyOf(errors);
     }
 
+    /** Tokens scanned so far, including EOF when the end of the source was reached. */
+    public List<Token> getTokens() {
+        return List.copyOf(tokens);
+    }
+
     @Override
     public int yylex() throws java.io.IOException {
         start = current;
         currentValue = null;
         tokenStartPosition = new SourcePosition(line, column);
 
-        if (isEnd()) return mapper.mapToParser(TokenType.EOF);
+        if (isEnd()) {
+            addToken(TokenType.EOF);
+            return mapper.mapToParser(TokenType.EOF);
+        }
 
         char ch = getNextChar();
         switch (ch) {
