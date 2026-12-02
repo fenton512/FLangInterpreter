@@ -212,6 +212,118 @@ class InterpreterTest {
     }
 
     @Test
+    void tailRecursionReusesStackFrames() throws IOException {
+        String count =
+                """
+                (func count (n acc)
+                    (cond (equal n 0) acc
+                        (count (minus n 1) (plus acc 1))))
+                (count 100000 0)
+                """;
+        assertEquals("100000", evalText(count));
+    }
+
+    @Test
+    void tailRecursionWorksThroughAllTailPositions() throws IOException {
+        // Mutual tail recursion.
+        assertEquals(
+                "true",
+                evalText(
+                        """
+                        (func isEven (n) (cond (equal n 0) true (isOdd (minus n 1))))
+                        (func isOdd (n) (cond (equal n 0) false (isEven (minus n 1))))
+                        (isEven 100000)
+                        """));
+        // Through return.
+        assertEquals(
+                "100000",
+                evalText(
+                        """
+                        (func f (n acc)
+                            (cond (equal n 0) acc (return (f (minus n 1) (plus acc 1)))))
+                        (f 100000 0)
+                        """));
+        // Through prog (the prog's own value stays null on fall-through).
+        assertEquals(
+                "null",
+                evalText(
+                        """
+                        (func f (n)
+                            (prog () (cond (equal n 0) (return null) (f (minus n 1)))))
+                        (f 100000)
+                        """));
+        // Through the eval builtin.
+        assertEquals(
+                "0",
+                evalText(
+                        """
+                        (func f (n) (cond (equal n 0) 0 (eval '(f (minus n 1)))))
+                        (f 100000)
+                        """));
+        // Through a closure stored in a variable.
+        assertEquals(
+                "100000",
+                evalText(
+                        """
+                        (setq g (lambda (n acc)
+                            (cond (equal n 0) acc (g (minus n 1) (plus acc 1)))))
+                        (g 100000 0)
+                        """));
+    }
+
+    @Test
+    void tailCallSequenceValuesWrapCorrectly() throws IOException {
+        assertEquals(
+                "(1 2)",
+                evalText("(func f (n) ((setq x 1) (cond (equal n 0) 2 (f (minus n 1))))) (f 0)"));
+        assertEquals(
+                "(2 (1 (0 2)))",
+                evalText("(func f (n) ((setq x n) (cond (equal n 0) 2 (f (minus n 1))))) (f 2)"));
+    }
+
+    @Test
+    void tailRecursionKeepsClosureCaptureCorrect() throws IOException {
+        String source =
+                """
+                (setq cls null)
+                (func collect (n)
+                    (prog ()
+                        (cond (equal n 0) null
+                            ((setq cls (cons (lambda () n) cls))
+                             (collect (minus n 1))))))
+                (collect 3)
+                (setq f1 (head cls))
+                (f1)
+                (setq f2 (head (tail cls)))
+                (f2)
+                (setq f3 (head (tail (tail cls))))
+                (f3)
+                """;
+        List<String> results = evalAll(source);
+        // Each captured closure must still see the iteration it was created in.
+        assertEquals("1", results.get(4));
+        assertEquals("2", results.get(6));
+        assertEquals("3", results.get(8));
+    }
+
+    @Test
+    void foldlOverLongListUsesTailRecursion() throws IOException {
+        String source =
+                """
+                (func foldl (f acc lst)
+                    (cond (isnull lst) acc
+                        (foldl f (f acc (head lst)) (tail lst))))
+                (setq lst null)
+                (setq i 50000)
+                (while (greater i 0)
+                    ((setq lst (cons i lst))
+                     (setq i (minus i 1))))
+                (foldl plus 0 lst)
+                """;
+        assertEquals("1250025000", evalText(source));
+    }
+
+    @Test
     void whileLoopAndBreakWork() throws IOException {
         String source =
                 """
