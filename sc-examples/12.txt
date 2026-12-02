@@ -8,8 +8,8 @@
 
 (func makeMagic (temps)
     (prog ()
-        (cond (isnull temps) null
-        (cons (times 5 (times 0.1 (head temps))) (makeMagic(tail temps))))))
+        (return (cond (isnull temps) null
+        (cons (times 5 (times 0.1 (head temps))) (makeMagic(tail temps)))))))
 
 (doMagic (20 30 40)) // (20 15 10)
 (makeMagic (20 30 40)) // (10 15 20)

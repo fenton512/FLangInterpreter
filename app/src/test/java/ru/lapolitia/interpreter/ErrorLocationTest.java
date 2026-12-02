@@ -101,6 +101,15 @@ class ErrorLocationTest {
     }
 
     @Test
+    void runtimeErrorsInProgInitializersCarryTheirPosition() throws IOException {
+        Program program = parse("(prog ((x (plus true 1))) x)");
+        RuntimeError error =
+                assertThrows(RuntimeError.class, () -> new Interpreter().evaluate(program));
+        assertEquals("plus: expected a number, got bool", error.getMessage());
+        assertEquals(new SourcePosition(1, 12), error.position());
+    }
+
+    @Test
     void reportedValueIsUnaffectedByPositions() throws IOException {
         Program program = parse("(setq x 1)\n(plus x 2)");
         assertEquals("3", ValuePrinter.format(new Interpreter().evaluate(program)));

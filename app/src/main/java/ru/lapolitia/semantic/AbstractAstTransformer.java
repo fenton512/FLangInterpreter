@@ -1,5 +1,6 @@
 package ru.lapolitia.semantic;
 
+import java.util.List;
 import java.util.Optional;
 import ru.lapolitia.ast.BooleanLiteral;
 import ru.lapolitia.ast.Break;
@@ -9,6 +10,7 @@ import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Identifier;
 import ru.lapolitia.ast.Lambda;
 import ru.lapolitia.ast.ListExpr;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.NullLiteral;
 import ru.lapolitia.ast.NumberLiteral;
 import ru.lapolitia.ast.Prog;
@@ -85,10 +87,16 @@ public abstract class AbstractAstTransformer implements AstTransformer {
 
     @Override
     public Expression transformProg(Prog expression) {
-        return new Prog(
-                (ListExpr) transform(expression.locals()),
-                (ListExpr) transform(expression.body()),
-                expression.position());
+        List<LocalBinding> locals =
+                expression.locals().stream()
+                        .map(
+                                binding ->
+                                        new LocalBinding(
+                                                (Identifier) transform(binding.name()),
+                                                binding.init().map(this::transform),
+                                                binding.position()))
+                        .toList();
+        return new Prog(locals, (ListExpr) transform(expression.body()), expression.position());
     }
 
     @Override

@@ -1,12 +1,14 @@
 package ru.lapolitia.ast;
 
+import java.util.List;
 import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.semantic.AstTransformer;
 import ru.lapolitia.semantic.AstVisitor;
 
-public record Prog(ListExpr locals, ListExpr body, SourcePosition position) implements Expression {
-    public Prog(ListExpr locals, ListExpr body) {
-        this(locals, body, null);
+public record Prog(List<LocalBinding> locals, ListExpr body, SourcePosition position)
+        implements Expression {
+    public Prog {
+        locals = List.copyOf(locals);
     }
 
     @Override

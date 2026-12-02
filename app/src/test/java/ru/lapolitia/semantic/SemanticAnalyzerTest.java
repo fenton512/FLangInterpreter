@@ -53,4 +53,33 @@ class SemanticAnalyzerTest {
         assertEquals("cannot assign to reserved name: plus", errors.get(0).message());
         assertEquals(new SourcePosition(1, 7), errors.get(0).position());
     }
+
+    @Test
+    void progLocalsFollowLispDeclarationRules() throws IOException {
+        List<SemanticError> duplicate = analyze("(prog ((x 1) x) x)");
+        assertEquals(1, duplicate.size());
+        assertEquals("duplicate declaration: x", duplicate.get(0).message());
+
+        List<SemanticError> reserved = analyze("(prog ((plus 1)) null)");
+        assertEquals(1, reserved.size());
+        assertEquals("cannot declare reserved name: plus", reserved.get(0).message());
+
+        // An initializer is checked against the outer scopes only.
+        List<SemanticError> unknown = analyze("(prog ((x y)) x)");
+        assertEquals(1, unknown.size());
+        assertEquals("unknown identifier: y", unknown.get(0).message());
+
+        // A same-named outer variable may be referenced by an initializer (the LISP copy idiom).
+        assertTrue(analyze("(setq x 5) (prog ((x x)) x)").isEmpty());
+    }
+
+    @Test
+    void setqOnOuterFunctionInsideProgIsRejected() throws IOException {
+        List<SemanticError> errors = analyze("(func f () 1) (prog () ((setq f 5) f))");
+        assertEquals(1, errors.size());
+        assertEquals("cannot assign to reserved name: f", errors.get(0).message());
+
+        // Mutating an outer variable is fine.
+        assertTrue(analyze("(setq g 1) (prog () ((setq g 2) g))").isEmpty());
+    }
 }

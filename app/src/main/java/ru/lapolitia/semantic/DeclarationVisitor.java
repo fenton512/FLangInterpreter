@@ -14,6 +14,7 @@ import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Identifier;
 import ru.lapolitia.ast.Lambda;
 import ru.lapolitia.ast.ListExpr;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.Prog;
 import ru.lapolitia.ast.Program;
 import ru.lapolitia.ast.QuoteExpr;
@@ -44,6 +45,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
 
     private final List<SemanticError> errors = new ArrayList<>();
     private final Deque<Map<String, SymbolKind>> scopes = new ArrayDeque<>();
+    private int progDepth;
 
     public List<SemanticError> analyze(Program program) {
         errors.clear();
@@ -86,7 +88,13 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
         if (current == SymbolKind.FUNCTION || isBuiltIn(name)) {
             report("cannot assign to reserved name: " + name, expression.name().position());
         } else if (current == null) {
-            currentScope().put(name, SymbolKind.VARIABLE);
+            // Inside a prog, setq mutates the nearest outer binding, so assigning to an outer
+            // function would silently overwrite it; reject it like a same-scope assignment.
+            if (progDepth > 0 && find(name) == SymbolKind.FUNCTION) {
+                report("cannot assign to reserved name: " + name, expression.name().position());
+            } else {
+                currentScope().put(name, SymbolKind.VARIABLE);
+            }
         }
         expression.value().accept(this);
     }
@@ -118,11 +126,21 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
 
     @Override
     public void visitProg(Prog expression) {
+        // Initializers are evaluated in the enclosing scope, before the locals are bound, so
+        // they are checked against the outer scopes only.
+        for (LocalBinding binding : expression.locals()) {
+            binding.init().ifPresent(init -> init.accept(this));
+        }
+
         scopes.push(new HashMap<>());
+        progDepth++;
         try {
-            declareParameters(expression.locals());
+            for (LocalBinding binding : expression.locals()) {
+                declare(binding.name().name(), SymbolKind.VARIABLE, binding.name().position());
+            }
             expression.body().elements().forEach(child -> child.accept(this));
         } finally {
+            progDepth--;
             scopes.pop();
         }
     }

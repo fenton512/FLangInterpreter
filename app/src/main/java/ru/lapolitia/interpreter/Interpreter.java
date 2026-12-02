@@ -11,6 +11,7 @@ import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Identifier;
 import ru.lapolitia.ast.Lambda;
 import ru.lapolitia.ast.ListExpr;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.NullLiteral;
 import ru.lapolitia.ast.NumberLiteral;
 import ru.lapolitia.ast.Prog;
@@ -212,30 +213,24 @@ public final class Interpreter {
     }
 
     private Value evalProg(Prog prog, Environment environment) {
-        Environment frame = new Environment(environment);
-        for (Expression local : prog.locals().elements()) {
-            if (local instanceof Identifier identifier) {
-                // A prog local is initialized from the enclosing binding. The language requires
-                // that binding to exist.
-                try {
-                    frame.define(identifier.name(), environment.lookup(identifier.name()));
-                } catch (RuntimeError error) {
-                    throw new RuntimeError(
-                            "prog: local " + identifier.name() + " has no value in the outer scope",
-                            identifier.position());
-                }
-            }
+        Environment frame = Environment.progFrame(environment);
+
+        // Initializers are evaluated in the enclosing scope before the locals are bound
+        // (LET-like, left to right); a bare name defaults to null.
+        for (LocalBinding local : prog.locals()) {
+            Value initial = local.init().map(init -> eval(init, environment)).orElse(Values.NULL);
+            frame.define(local.name().name(), initial);
         }
 
-        Value result = Values.NULL;
         try {
             for (Expression expression : prog.body().elements()) {
-                result = eval(expression, frame);
+                eval(expression, frame);
             }
         } catch (ReturnSignal signal) {
             return signal.value();
         }
-        return result;
+        // Like LISP prog, running off the end of the body returns null.
+        return Values.NULL;
     }
 
     private Value evalCond(Cond cond, Environment environment) {

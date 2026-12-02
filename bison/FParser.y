@@ -19,6 +19,7 @@ import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Identifier;
 import ru.lapolitia.ast.Lambda;
 import ru.lapolitia.ast.ListExpr;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.NullLiteral;
 import ru.lapolitia.ast.NumberLiteral;
 import ru.lapolitia.ast.Program;
@@ -50,6 +51,12 @@ import ru.lapolitia.lexer.SourcePosition;
         return new Program(expressions, program.position());
     }
 
+    private static List<LocalBinding> append(List<LocalBinding> bindings, LocalBinding binding) {
+        List<LocalBinding> result = new ArrayList<>(bindings);
+        result.add(binding);
+        return result;
+    }
+
 }
 
 %token QUOTE SETQ FUNC LAMBDA PROG COND WHILE RETURN BREAK
@@ -64,6 +71,8 @@ import ru.lapolitia.lexer.SourcePosition;
 %type <QuoteExpr> quoted_element
 %type <ListExpr> element_list_opt element_list parameter_list identifier_list_opt
 %type <ListExpr> identifier_list element_sequence
+%type <List<LocalBinding>> local_binding_list_opt local_binding_list local_binding_list_items
+%type <LocalBinding> local_binding
 %type <SetQ> setq_form
 %type <Func> func_form
 %type <Lambda> lambda_form
@@ -146,7 +155,7 @@ lambda_form
     ;
 
 prog_form
-        : LEFT_PAREN PROG parameter_list element_sequence RIGHT_PAREN
+        : LEFT_PAREN PROG local_binding_list element_sequence RIGHT_PAREN
             { $$ = new Prog($3, $4, @1.begin); }
     ;
 
@@ -175,6 +184,28 @@ break_form
 /* Parameter/local-variable list: (x y z) or (). */
 parameter_list
     : LEFT_PAREN identifier_list_opt RIGHT_PAREN { $$ = $2; }
+    ;
+
+/* Prog local declarations: (x (y init-form) z) or (). */
+local_binding_list
+    : LEFT_PAREN local_binding_list_opt RIGHT_PAREN { $$ = $2; }
+    ;
+
+local_binding_list_opt
+    : %empty { $$ = List.of(); }
+    | local_binding_list_items { $$ = $1; }
+    ;
+
+local_binding_list_items
+    : local_binding { $$ = List.of($1); }
+    | local_binding_list_items local_binding { $$ = append($1, $2); }
+    ;
+
+local_binding
+    : IDENTIFIER
+        { $$ = new LocalBinding(new Identifier($1, @1.begin), Optional.empty(), @1.begin); }
+    | LEFT_PAREN IDENTIFIER element RIGHT_PAREN
+        { $$ = new LocalBinding(new Identifier($2, @2.begin), Optional.of($3), @1.begin); }
     ;
 
 identifier_list_opt
