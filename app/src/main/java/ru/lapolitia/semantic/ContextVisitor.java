@@ -54,7 +54,9 @@ public final class ContextVisitor extends AbstractAstVisitor {
     @Override
     public void visitReturn(Return expression) {
         if (returnDepth == 0) {
-            errors.add(new SemanticError("return used outside a function or prog"));
+            errors.add(
+                    new SemanticError(
+                            "return used outside a function or prog", expression.position()));
         }
         expression.value().accept(this);
     }
@@ -62,7 +64,7 @@ public final class ContextVisitor extends AbstractAstVisitor {
     @Override
     public void visitBreak(Break expression) {
         if (loopDepth == 0) {
-            errors.add(new SemanticError("break used outside a while loop"));
+            errors.add(new SemanticError("break used outside a while loop", expression.position()));
         }
     }
 

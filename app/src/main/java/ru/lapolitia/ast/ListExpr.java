@@ -1,10 +1,15 @@
 package ru.lapolitia.ast;
 
 import java.util.List;
+import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.semantic.AstTransformer;
 import ru.lapolitia.semantic.AstVisitor;
 
-public record ListExpr(List<Expression> elements) implements Expression {
+public record ListExpr(List<Expression> elements, SourcePosition position) implements Expression {
+    public ListExpr(List<Expression> elements) {
+        this(elements, null);
+    }
+
     public ListExpr {
         elements = List.copyOf(elements);
     }

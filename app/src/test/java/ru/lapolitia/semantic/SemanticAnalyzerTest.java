@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import ru.lapolitia.ast.Program;
+import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.parser.Parser;
 
 class SemanticAnalyzerTest {
@@ -50,5 +51,6 @@ class SemanticAnalyzerTest {
         List<SemanticError> errors = analyze("(setq plus 5)");
         assertEquals(1, errors.size());
         assertEquals("cannot assign to reserved name: plus", errors.get(0).message());
+        assertEquals(new SourcePosition(1, 7), errors.get(0).position());
     }
 }

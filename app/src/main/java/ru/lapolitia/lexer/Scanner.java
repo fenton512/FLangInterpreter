@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import ru.lapolitia.parser.FParser.Lexer;
+import ru.lapolitia.parser.FParser.Location;
 import ru.lapolitia.parser.TokenMapper;
 
 public class Scanner implements Lexer {
@@ -35,6 +36,10 @@ public class Scanner implements Lexer {
     private int start = 0;
     private int current = 0;
     private int line = 1;
+
+    private int column = 1;
+
+    private SourcePosition tokenStartPosition = new SourcePosition(1, 1);
     private Object currentValue;
 
     public Scanner(String source) {
@@ -46,6 +51,16 @@ public class Scanner implements Lexer {
         return currentValue;
     }
 
+    @Override
+    public SourcePosition getStartPos() {
+        return tokenStartPosition;
+    }
+
+    @Override
+    public SourcePosition getEndPos() {
+        return new SourcePosition(line, column);
+    }
+
     public List<String> getErrors() {
         return List.copyOf(errors);
     }
@@ -54,6 +69,7 @@ public class Scanner implements Lexer {
     public int yylex() throws java.io.IOException {
         start = current;
         currentValue = null;
+        tokenStartPosition = new SourcePosition(line, column);
 
         if (isEnd()) return mapper.mapToParser(TokenType.EOF);
 
@@ -76,7 +92,7 @@ public class Scanner implements Lexer {
                     getNextChar();
                     return parceNumber();
                 } else {
-                    yyerror("Error in line " + line + " detail: Unexpected " + ch);
+                    lexError("Unexpected " + ch, tokenStartPosition);
                     return Lexer.YYerror;
                 }
             }
@@ -92,6 +108,7 @@ public class Scanner implements Lexer {
 
             case '\n' -> {
                 ++line;
+                column = 1;
                 return yylex();
             }
 
@@ -101,7 +118,7 @@ public class Scanner implements Lexer {
                 } else if (isLetter(ch) || isSpecialChar(ch)) {
                     return parceIdentifier();
                 } else {
-                    yyerror("Error in line " + line + " detail: Unexpected character: " + ch);
+                    lexError("Unexpected character: " + ch, tokenStartPosition);
                     return Lexer.YYerror;
                 }
             }
@@ -109,8 +126,24 @@ public class Scanner implements Lexer {
     }
 
     @Override
-    public void yyerror(String msg) {
-        errors.add(msg);
+    public void yyerror(Location location, String msg) {
+        SourcePosition position =
+                location != null && location.begin != null ? location.begin : tokenStartPosition;
+        errors.add("Syntax error " + formatLocation(position) + ": " + normalizeSyntaxError(msg));
+    }
+
+    private void lexError(String message, SourcePosition position) {
+        errors.add("Error " + formatLocation(position) + ": " + message);
+    }
+
+    private static String formatLocation(SourcePosition position) {
+        return "in line " + position.line() + ", character " + position.column();
+    }
+
+    /** 1-based position of the next character to be consumed. */
+    private static String normalizeSyntaxError(String message) {
+        String prefix = "syntax error, ";
+        return message.startsWith(prefix) ? message.substring(prefix.length()) : message;
     }
 
     private boolean isEnd() {
@@ -166,12 +199,9 @@ public class Scanner implements Lexer {
         if (skip() == '.' && isDigit(skipNext())) {
             getNextChar();
         } else if (isInvalidAfterDigit(skip())) {
-            yyerror(
-                    "Error in line "
-                            + line
-                            + " detail: Unexpected character '"
-                            + skip()
-                            + "' in number");
+            lexError(
+                    "Unexpected character '" + skip() + "' in number",
+                    new SourcePosition(line, column));
             currentValue = numberToken();
             addToken(TokenType.NUMBER, currentValue);
             getNextChar();
@@ -182,12 +212,9 @@ public class Scanner implements Lexer {
             getNextChar();
         }
         if (isInvalidAfterDigit(skip())) {
-            yyerror(
-                    "Error in line "
-                            + line
-                            + " detail: Unexpected character '"
-                            + skip()
-                            + "' in number");
+            lexError(
+                    "Unexpected character '" + skip() + "' in number",
+                    new SourcePosition(line, column));
             currentValue = numberToken();
             addToken(TokenType.NUMBER, currentValue);
             getNextChar();
@@ -223,7 +250,9 @@ public class Scanner implements Lexer {
     }
 
     private Character getNextChar() {
-        return source.charAt(current++);
+        char ch = source.charAt(current++);
+        column++;
+        return ch;
     }
 
     private void addToken(TokenType type) {

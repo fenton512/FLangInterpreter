@@ -18,6 +18,7 @@ import ru.lapolitia.ast.Prog;
 import ru.lapolitia.ast.Program;
 import ru.lapolitia.ast.QuoteExpr;
 import ru.lapolitia.ast.SetQ;
+import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.stdlib.StandardLibrary;
 
 public final class DeclarationVisitor extends AbstractAstVisitor {
@@ -55,7 +56,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
     @Override
     public void visitIdentifier(Identifier expression) {
         if (find(expression.name()) == null && !isStandardFunction(expression.name())) {
-            report("unknown identifier: " + expression.name());
+            report("unknown identifier: " + expression.name(), expression.position());
         }
     }
 
@@ -69,7 +70,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
         Expression head = elements.get(0);
         if (head instanceof Identifier identifier) {
             if (!BUILT_IN_NAMES.contains(identifier.name())) {
-                requireDeclared(identifier.name());
+                requireDeclared(identifier.name(), identifier.position());
             }
             elements.subList(1, elements.size()).forEach(child -> child.accept(this));
             return;
@@ -83,7 +84,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
         String name = expression.name().name();
         SymbolKind current = currentScope().get(name);
         if (current == SymbolKind.FUNCTION || isBuiltIn(name)) {
-            report("cannot assign to reserved name: " + name);
+            report("cannot assign to reserved name: " + name, expression.name().position());
         } else if (current == null) {
             currentScope().put(name, SymbolKind.VARIABLE);
         }
@@ -93,7 +94,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
     @Override
     public void visitFunc(Func expression) {
         String name = expression.name().name();
-        declare(name, SymbolKind.FUNCTION);
+        declare(name, SymbolKind.FUNCTION, expression.name().position());
 
         scopes.push(new HashMap<>());
         try {
@@ -141,22 +142,26 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
         parameters
                 .elements()
                 .forEach(
-                        parameter -> declare(((Identifier) parameter).name(), SymbolKind.VARIABLE));
+                        parameter ->
+                                declare(
+                                        ((Identifier) parameter).name(),
+                                        SymbolKind.VARIABLE,
+                                        parameter.position()));
     }
 
-    private void declare(String name, SymbolKind kind) {
+    private void declare(String name, SymbolKind kind, SourcePosition position) {
         if (isBuiltIn(name)) {
-            report("cannot declare reserved name: " + name);
+            report("cannot declare reserved name: " + name, position);
         } else if (currentScope().containsKey(name)) {
-            report("duplicate declaration: " + name);
+            report("duplicate declaration: " + name, position);
         } else {
             currentScope().put(name, kind);
         }
     }
 
-    private void requireDeclared(String name) {
+    private void requireDeclared(String name, SourcePosition position) {
         if (find(name) == null) {
-            report("unknown identifier: " + name);
+            report("unknown identifier: " + name, position);
         }
     }
 
@@ -187,8 +192,8 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
         return StandardLibrary.functionNames().contains(name);
     }
 
-    private void report(String message) {
-        errors.add(new SemanticError(message));
+    private void report(String message, SourcePosition position) {
+        errors.add(new SemanticError(message, position));
     }
 
     private enum SymbolKind {

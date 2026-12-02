@@ -41,7 +41,7 @@ package ru.lapolitia.parser;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 /* "%code imports" blocks.  */
-/* "bison/FParser.y":8  */
+/* "bison/FParser.y":10  */
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,8 +63,9 @@ import ru.lapolitia.ast.SetQ;
 import ru.lapolitia.ast.While;
 import ru.lapolitia.ast.Prog;
 import ru.lapolitia.lexer.NumberToken;
+import ru.lapolitia.lexer.SourcePosition;
 
-/* "app/src/main/java/ru/lapolitia/parser/FParser.java":68  */
+/* "app/src/main/java/ru/lapolitia/parser/FParser.java":69  */
 
 /**
  * A Bison parser, automatically generated from <tt>bison/FParser.y</tt>.
@@ -100,6 +101,62 @@ public class FParser
 
 
 
+  /**
+   * A class defining a pair of positions.  Positions, defined by the
+   * <code>ru.lapolitia.lexer.SourcePosition</code> class, denote a point in the input.
+   * Locations represent a part of the input through the beginning
+   * and ending positions.
+   */
+  public static class Location {
+    /**
+     * The first, inclusive, position in the range.
+     */
+    public ru.lapolitia.lexer.SourcePosition begin;
+
+    /**
+     * The first position beyond the range.
+     */
+    public ru.lapolitia.lexer.SourcePosition end;
+
+    /**
+     * Create a <code>Location</code> denoting an empty range located at
+     * a given point.
+     * @param loc The position at which the range is anchored.
+     */
+    public Location (ru.lapolitia.lexer.SourcePosition loc) {
+      this.begin = this.end = loc;
+    }
+
+    /**
+     * Create a <code>Location</code> from the endpoints of the range.
+     * @param begin The first position included in the range.
+     * @param end   The first position beyond the range.
+     */
+    public Location (ru.lapolitia.lexer.SourcePosition begin, ru.lapolitia.lexer.SourcePosition end) {
+      this.begin = begin;
+      this.end = end;
+    }
+
+    /**
+     * Print a representation of the location.  For this to be correct,
+     * <code>ru.lapolitia.lexer.SourcePosition</code> should override the <code>equals</code>
+     * method.
+     */
+    public String toString() {
+      if (begin.equals (end))
+        return begin.toString();
+      else
+        return begin.toString() + "-" + end.toString();
+    }
+  }
+
+  private Location yylloc(YYStack rhs, int n)
+  {
+    if (0 < n)
+      return new Location(rhs.locationAt(n-1).begin, rhs.locationAt(0).end);
+    else
+      return new Location(rhs.locationAt(0).end);
+  }
 
   public enum SymbolKind
   {
@@ -277,6 +334,17 @@ public class FParser
     /** Deprecated, use YYEOF instead.  */
     public static final int EOF = YYEOF;
 
+    /**
+     * Method to retrieve the beginning position of the last scanned token.
+     * @return the position at which the last scanned token starts.
+     */
+    ru.lapolitia.lexer.SourcePosition getStartPos();
+
+    /**
+     * Method to retrieve the ending position of the last scanned token.
+     * @return the first position beyond the last scanned token.
+     */
+    ru.lapolitia.lexer.SourcePosition getEndPos();
 
     /**
      * Method to retrieve the semantic value of the last scanned token.
@@ -287,18 +355,19 @@ public class FParser
     /**
      * Entry point for the scanner.  Returns the token identifier corresponding
      * to the next token and prepares to return the semantic value
-     * of the token.
+     * and beginning/ending positions of the token.
      * @return the token identifier corresponding to the next token.
      */
     int yylex() throws java.io.IOException;
 
     /**
-     * Emit an errorin a user-defined way.
+     * Emit an error referring to the given locationin a user-defined way.
      *
-     *
+     * @param loc The location of the element to which the
+     *                error message is related.
      * @param msg The string for the error message.
      */
-     void yyerror(String msg);
+     void yyerror(Location loc, String msg);
 
 
   }
@@ -335,28 +404,49 @@ public class FParser
 
   /**
    * Print an error message via the lexer.
-   *
+   * Use a <code>null</code> location.
    * @param msg The error message.
    */
   public final void yyerror(String msg) {
-      yylexer.yyerror(msg);
+      yylexer.yyerror((Location)null, msg);
   }
 
+  /**
+   * Print an error message via the lexer.
+   * @param loc The location associated with the message.
+   * @param msg The error message.
+   */
+  public final void yyerror(Location loc, String msg) {
+      yylexer.yyerror(loc, msg);
+  }
+
+  /**
+   * Print an error message via the lexer.
+   * @param pos The position associated with the message.
+   * @param msg The error message.
+   */
+  public final void yyerror(ru.lapolitia.lexer.SourcePosition pos, String msg) {
+      yylexer.yyerror(new Location (pos), msg);
+  }
 
 
   private final class YYStack {
     private int[] stateStack = new int[16];
+    private Location[] locStack = new Location[16];
     private Object[] valueStack = new Object[16];
 
     public int size = 16;
     public int height = -1;
 
-    public final void push(int state, Object value) {
+    public final void push(int state, Object value, Location loc) {
       height++;
       if (size == height) {
         int[] newStateStack = new int[size * 2];
         System.arraycopy(stateStack, 0, newStateStack, 0, height);
         stateStack = newStateStack;
+        Location[] newLocStack = new Location[size * 2];
+        System.arraycopy(locStack, 0, newLocStack, 0, height);
+        locStack = newLocStack;
 
         Object[] newValueStack = new Object[size * 2];
         System.arraycopy(valueStack, 0, newValueStack, 0, height);
@@ -366,6 +456,7 @@ public class FParser
       }
 
       stateStack[height] = state;
+      locStack[height] = loc;
       valueStack[height] = value;
     }
 
@@ -377,12 +468,18 @@ public class FParser
       // Avoid memory leaks... garbage collection is a white lie!
       if (0 < num) {
         java.util.Arrays.fill(valueStack, height - num + 1, height + 1, null);
+        java.util.Arrays.fill(locStack, height - num + 1, height + 1, null);
       }
       height -= num;
     }
 
     public final int stateAt(int i) {
       return stateStack[height - i];
+    }
+
+
+    public final Location locationAt(int i) {
+      return locStack[height - i];
     }
 
     public final Object valueAt(int i) {
@@ -467,298 +564,299 @@ public class FParser
        This behavior is undocumented and Bison
        users should not rely upon it.  */
     Object yyval = (0 < yylen) ? yystack.valueAt(yylen - 1) : yystack.valueAt(0);
+    Location yyloc = yylloc(yystack, yylen);
 
     switch (yyn)
       {
           case 2: /* program: element  */
   if (yyn == 2)
-    /* "bison/FParser.y":79  */
-              { astRoot = new Program(List.of(((Expression)(yystack.valueAt (0))))); yyval = astRoot; };
+    /* "bison/FParser.y":82  */
+              { astRoot = new Program(List.of(((Expression)(yystack.valueAt (0)))), yystack.locationAt (0).begin); yyval = astRoot; };
   break;
 
 
   case 3: /* program: program element  */
   if (yyn == 3)
-    /* "bison/FParser.y":80  */
+    /* "bison/FParser.y":83  */
                       { astRoot = append(((Program)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); yyval = astRoot; };
   break;
 
 
   case 4: /* element: IDENTIFIER  */
   if (yyn == 4)
-    /* "bison/FParser.y":85  */
-                 { yyval = new Identifier(((String)(yystack.valueAt (0)))); };
+    /* "bison/FParser.y":88  */
+                 { yyval = new Identifier(((String)(yystack.valueAt (0))), yystack.locationAt (0).begin); };
   break;
 
 
   case 5: /* element: literal  */
   if (yyn == 5)
-    /* "bison/FParser.y":86  */
+    /* "bison/FParser.y":89  */
               { yyval = ((Expression)(yystack.valueAt (0))); };
   break;
 
 
   case 6: /* element: list  */
   if (yyn == 6)
-    /* "bison/FParser.y":87  */
+    /* "bison/FParser.y":90  */
            { yyval = ((Expression)(yystack.valueAt (0))); };
   break;
 
 
   case 7: /* element: quoted_element  */
   if (yyn == 7)
-    /* "bison/FParser.y":88  */
+    /* "bison/FParser.y":91  */
                      { yyval = ((QuoteExpr)(yystack.valueAt (0))); };
   break;
 
 
   case 8: /* literal: NUMBER  */
   if (yyn == 8)
-    /* "bison/FParser.y":93  */
-             { yyval = new NumberLiteral(((NumberToken)(yystack.valueAt (0))).value(), ((NumberToken)(yystack.valueAt (0))).isInt()); };
+    /* "bison/FParser.y":96  */
+             { yyval = new NumberLiteral(((NumberToken)(yystack.valueAt (0))).value(), ((NumberToken)(yystack.valueAt (0))).isInt(), yystack.locationAt (0).begin); };
   break;
 
 
   case 9: /* literal: TRUE  */
   if (yyn == 9)
-    /* "bison/FParser.y":94  */
-           { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0)))); };
+    /* "bison/FParser.y":97  */
+           { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0))), yystack.locationAt (0).begin); };
   break;
 
 
   case 10: /* literal: FALSE  */
   if (yyn == 10)
-    /* "bison/FParser.y":95  */
-            { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0)))); };
+    /* "bison/FParser.y":98  */
+            { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0))), yystack.locationAt (0).begin); };
   break;
 
 
   case 11: /* literal: NULL  */
   if (yyn == 11)
-    /* "bison/FParser.y":96  */
-           { yyval = new NullLiteral(); };
+    /* "bison/FParser.y":99  */
+           { yyval = new NullLiteral(yystack.locationAt (0).begin); };
   break;
 
 
   case 12: /* quoted_element: QUOTE_SYM element  */
   if (yyn == 12)
-    /* "bison/FParser.y":101  */
-                        { yyval = new QuoteExpr(((Expression)(yystack.valueAt (0)))); };
+    /* "bison/FParser.y":104  */
+                        { yyval = new QuoteExpr(((Expression)(yystack.valueAt (0))), yystack.locationAt (1).begin); };
   break;
 
 
   case 13: /* quoted_element: LEFT_PAREN QUOTE element RIGHT_PAREN  */
   if (yyn == 13)
-    /* "bison/FParser.y":102  */
-                                           { yyval = new QuoteExpr(((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":105  */
+                                           { yyval = new QuoteExpr(((Expression)(yystack.valueAt (1))), yystack.locationAt (3).begin); };
   break;
 
 
   case 14: /* list: LEFT_PAREN element_list_opt RIGHT_PAREN  */
   if (yyn == 14)
-    /* "bison/FParser.y":107  */
+    /* "bison/FParser.y":110  */
                                               { yyval = ((ListExpr)(yystack.valueAt (1))); };
   break;
 
 
   case 15: /* list: setq_form  */
   if (yyn == 15)
-    /* "bison/FParser.y":108  */
+    /* "bison/FParser.y":111  */
                 { yyval = ((SetQ)(yystack.valueAt (0))); };
   break;
 
 
   case 16: /* list: func_form  */
   if (yyn == 16)
-    /* "bison/FParser.y":109  */
+    /* "bison/FParser.y":112  */
                 { yyval = ((Func)(yystack.valueAt (0))); };
   break;
 
 
   case 17: /* list: lambda_form  */
   if (yyn == 17)
-    /* "bison/FParser.y":110  */
+    /* "bison/FParser.y":113  */
                   { yyval = ((Lambda)(yystack.valueAt (0))); };
   break;
 
 
   case 18: /* list: prog_form  */
   if (yyn == 18)
-    /* "bison/FParser.y":111  */
+    /* "bison/FParser.y":114  */
                 { yyval = ((Prog)(yystack.valueAt (0))); };
   break;
 
 
   case 19: /* list: cond_form  */
   if (yyn == 19)
-    /* "bison/FParser.y":112  */
+    /* "bison/FParser.y":115  */
                 { yyval = ((Cond)(yystack.valueAt (0))); };
   break;
 
 
   case 20: /* list: while_form  */
   if (yyn == 20)
-    /* "bison/FParser.y":113  */
+    /* "bison/FParser.y":116  */
                  { yyval = ((While)(yystack.valueAt (0))); };
   break;
 
 
   case 21: /* list: return_form  */
   if (yyn == 21)
-    /* "bison/FParser.y":114  */
+    /* "bison/FParser.y":117  */
                   { yyval = ((Return)(yystack.valueAt (0))); };
   break;
 
 
   case 22: /* list: break_form  */
   if (yyn == 22)
-    /* "bison/FParser.y":115  */
+    /* "bison/FParser.y":118  */
                  { yyval = ((Break)(yystack.valueAt (0))); };
   break;
 
 
   case 23: /* element_list_opt: %empty  */
   if (yyn == 23)
-    /* "bison/FParser.y":120  */
-             { yyval = new ListExpr(List.of()); };
+    /* "bison/FParser.y":123  */
+             { yyval = new ListExpr(List.of(), null); };
   break;
 
 
   case 24: /* element_list_opt: element_list  */
   if (yyn == 24)
-    /* "bison/FParser.y":121  */
+    /* "bison/FParser.y":124  */
                    { yyval = ((ListExpr)(yystack.valueAt (0))); };
   break;
 
 
   case 25: /* element_list: element  */
   if (yyn == 25)
-    /* "bison/FParser.y":125  */
-              { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0))))); };
+    /* "bison/FParser.y":128  */
+              { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0)))), yystack.locationAt (0).begin); };
   break;
 
 
   case 26: /* element_list: element_list element  */
   if (yyn == 26)
-    /* "bison/FParser.y":126  */
+    /* "bison/FParser.y":129  */
                            { yyval = append(((ListExpr)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); };
   break;
 
 
   case 27: /* setq_form: LEFT_PAREN SETQ IDENTIFIER element RIGHT_PAREN  */
   if (yyn == 27)
-    /* "bison/FParser.y":132  */
-            { yyval = new SetQ(new Identifier(((String)(yystack.valueAt (2)))), ((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":135  */
+            { yyval = new SetQ(new Identifier(((String)(yystack.valueAt (2))), yystack.locationAt (2).begin), ((Expression)(yystack.valueAt (1))), yystack.locationAt (4).begin); };
   break;
 
 
   case 28: /* func_form: LEFT_PAREN FUNC IDENTIFIER parameter_list element RIGHT_PAREN  */
   if (yyn == 28)
-    /* "bison/FParser.y":137  */
-            { yyval = new Func(new Identifier(((String)(yystack.valueAt (3)))), ((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":140  */
+            { yyval = new Func(new Identifier(((String)(yystack.valueAt (3))), yystack.locationAt (3).begin), ((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), yystack.locationAt (5).begin); };
   break;
 
 
   case 29: /* lambda_form: LEFT_PAREN LAMBDA parameter_list element RIGHT_PAREN  */
   if (yyn == 29)
-    /* "bison/FParser.y":142  */
-            { yyval = new Lambda(((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":145  */
+            { yyval = new Lambda(((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), yystack.locationAt (4).begin); };
   break;
 
 
   case 30: /* prog_form: LEFT_PAREN PROG parameter_list element_sequence RIGHT_PAREN  */
   if (yyn == 30)
-    /* "bison/FParser.y":147  */
-            { yyval = new Prog(((ListExpr)(yystack.valueAt (2))), ((ListExpr)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":150  */
+            { yyval = new Prog(((ListExpr)(yystack.valueAt (2))), ((ListExpr)(yystack.valueAt (1))), yystack.locationAt (4).begin); };
   break;
 
 
   case 31: /* cond_form: LEFT_PAREN COND element element RIGHT_PAREN  */
   if (yyn == 31)
-    /* "bison/FParser.y":152  */
-            { yyval = new Cond(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), Optional.empty()); };
+    /* "bison/FParser.y":155  */
+            { yyval = new Cond(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), Optional.empty(), yystack.locationAt (4).begin); };
   break;
 
 
   case 32: /* cond_form: LEFT_PAREN COND element element element RIGHT_PAREN  */
   if (yyn == 32)
-    /* "bison/FParser.y":154  */
-            { yyval = new Cond(((Expression)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), Optional.of(((Expression)(yystack.valueAt (1))))); };
+    /* "bison/FParser.y":157  */
+            { yyval = new Cond(((Expression)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), Optional.of(((Expression)(yystack.valueAt (1)))), yystack.locationAt (5).begin); };
   break;
 
 
   case 33: /* while_form: LEFT_PAREN WHILE element element RIGHT_PAREN  */
   if (yyn == 33)
-    /* "bison/FParser.y":159  */
-            { yyval = new While(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":162  */
+            { yyval = new While(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), yystack.locationAt (4).begin); };
   break;
 
 
   case 34: /* return_form: LEFT_PAREN RETURN element RIGHT_PAREN  */
   if (yyn == 34)
-    /* "bison/FParser.y":164  */
-            { yyval = new Return(((Expression)(yystack.valueAt (1)))); };
+    /* "bison/FParser.y":167  */
+            { yyval = new Return(((Expression)(yystack.valueAt (1))), yystack.locationAt (3).begin); };
   break;
 
 
   case 35: /* break_form: LEFT_PAREN BREAK RIGHT_PAREN  */
   if (yyn == 35)
-    /* "bison/FParser.y":169  */
-            { yyval = new Break(); };
+    /* "bison/FParser.y":172  */
+            { yyval = new Break(yystack.locationAt (2).begin); };
   break;
 
 
   case 36: /* parameter_list: LEFT_PAREN identifier_list_opt RIGHT_PAREN  */
   if (yyn == 36)
-    /* "bison/FParser.y":174  */
+    /* "bison/FParser.y":177  */
                                                  { yyval = ((ListExpr)(yystack.valueAt (1))); };
   break;
 
 
   case 37: /* identifier_list_opt: %empty  */
   if (yyn == 37)
-    /* "bison/FParser.y":178  */
-             { yyval = new ListExpr(List.of()); };
+    /* "bison/FParser.y":181  */
+             { yyval = new ListExpr(List.of(), null); };
   break;
 
 
   case 38: /* identifier_list_opt: identifier_list  */
   if (yyn == 38)
-    /* "bison/FParser.y":179  */
+    /* "bison/FParser.y":182  */
                       { yyval = ((ListExpr)(yystack.valueAt (0))); };
   break;
 
 
   case 39: /* identifier_list: IDENTIFIER  */
   if (yyn == 39)
-    /* "bison/FParser.y":183  */
-                 { yyval = new ListExpr(List.of(new Identifier(((String)(yystack.valueAt (0)))))); };
+    /* "bison/FParser.y":186  */
+                 { yyval = new ListExpr(List.of(new Identifier(((String)(yystack.valueAt (0))), yystack.locationAt (0).begin)), yystack.locationAt (0).begin); };
   break;
 
 
   case 40: /* identifier_list: identifier_list IDENTIFIER  */
   if (yyn == 40)
-    /* "bison/FParser.y":184  */
-                                 { yyval = append(((ListExpr)(yystack.valueAt (1))), new Identifier(((String)(yystack.valueAt (0))))); };
+    /* "bison/FParser.y":187  */
+                                 { yyval = append(((ListExpr)(yystack.valueAt (1))), new Identifier(((String)(yystack.valueAt (0))), yystack.locationAt (0).begin)); };
   break;
 
 
   case 41: /* element_sequence: element  */
   if (yyn == 41)
-    /* "bison/FParser.y":189  */
-              { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0))))); };
+    /* "bison/FParser.y":192  */
+              { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0)))), yystack.locationAt (0).begin); };
   break;
 
 
   case 42: /* element_sequence: element_sequence element  */
   if (yyn == 42)
-    /* "bison/FParser.y":190  */
+    /* "bison/FParser.y":193  */
                                { yyval = append(((ListExpr)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); };
   break;
 
 
 
-/* "app/src/main/java/ru/lapolitia/parser/FParser.java":762  */
+/* "app/src/main/java/ru/lapolitia/parser/FParser.java":860  */
 
         default: break;
       }
@@ -767,7 +865,7 @@ public class FParser
     yylen = 0;
     /* Shift the result of the reduction.  */
     int yystate = yyLRGotoState(yystack.stateAt(0), yyr1_[yyn]);
-    yystack.push(yystate, yyval);
+    yystack.push(yystate, yyval, yyloc);
     return YYNEWSTATE;
   }
 
@@ -784,6 +882,8 @@ public class FParser
   public boolean parse() throws java.io.IOException
 
   {
+    /* @$.  */
+    Location yyloc;
 
 
     /* Lookahead token kind.  */
@@ -799,6 +899,11 @@ public class FParser
     int label = YYNEWSTATE;
 
 
+    /* The location where the error started.  */
+    Location yyerrloc = null;
+
+    /* Location. */
+    Location yylloc = new Location (null, null);
 
     /* Semantic value of the lookahead.  */
     Object yylval = null;
@@ -809,7 +914,7 @@ public class FParser
     yynerrs = 0;
 
     /* Initialize the stack.  */
-    yystack.push (yystate, yylval);
+    yystack.push (yystate, yylval, yylloc);
 
 
 
@@ -838,6 +943,8 @@ public class FParser
 
             yychar = yylexer.yylex ();
             yylval = yylexer.getLVal();
+            yylloc = new Location(yylexer.getStartPos(),
+                                          yylexer.getEndPos());
 
           }
 
@@ -852,6 +959,7 @@ public class FParser
             // loop in error recovery. */
             yychar = Lexer.YYUNDEF;
             yytoken = SymbolKind.S_YYUNDEF;
+            yyerrloc = yylloc;
             label = YYERRLAB1;
           }
         else
@@ -886,7 +994,7 @@ public class FParser
                   --yyerrstatus_;
 
                 yystate = yyn;
-                yystack.push(yystate, yylval);
+                yystack.push(yystate, yylval, yylloc);
                 label = YYNEWSTATE;
               }
           }
@@ -922,9 +1030,10 @@ public class FParser
             ++yynerrs;
             if (yychar == YYEMPTY_)
               yytoken = null;
-            yyreportSyntaxError(new Context(this, yystack, yytoken));
+            yyreportSyntaxError(new Context(this, yystack, yytoken, yylloc));
           }
 
+        yyerrloc = yylloc;
         if (yyerrstatus_ == 3)
           {
             /* If just tried and failed to reuse lookahead token after an
@@ -949,6 +1058,7 @@ public class FParser
       | errorlab -- error raised explicitly by YYERROR.  |
       `-------------------------------------------------*/
       case YYERROR:
+        yyerrloc = yystack.locationAt (yylen - 1);
         /* Do not reclaim the symbols of the rule which action triggered
            this YYERROR.  */
         yystack.pop (yylen);
@@ -985,6 +1095,7 @@ public class FParser
               return false;
 
 
+            yyerrloc = yystack.locationAt (0);
             yystack.pop ();
             yystate = yystack.stateAt(0);
           }
@@ -994,11 +1105,16 @@ public class FParser
           break;
 
 
+        /* Muck with the stack to setup for yylloc.  */
+        yystack.push (0, null, yylloc);
+        yystack.push (0, null, yyerrloc);
+        yyloc = yylloc (yystack, 2);
+        yystack.pop (2);
 
         /* Shift the error token.  */
 
         yystate = yyn;
-        yystack.push (yyn, yylval);
+        yystack.push (yyn, yylval, yyloc);
         label = YYNEWSTATE;
         break;
 
@@ -1020,10 +1136,11 @@ public class FParser
    * a syntax error diagnostic.
    */
   public static final class Context {
-    Context(FParser parser, YYStack stack, SymbolKind token) {
+    Context(FParser parser, YYStack stack, SymbolKind token, Location loc) {
       yyparser = parser;
       yystack = stack;
       yytoken = token;
+      yylocation = loc;
     }
 
     private FParser yyparser;
@@ -1038,6 +1155,15 @@ public class FParser
     }
 
     private SymbolKind yytoken;
+
+    /**
+     * The location of the lookahead.
+     */
+    public final Location getLocation() {
+      return yylocation;
+    }
+
+    private Location yylocation;
     static final int NTOKENS = FParser.YYNTOKENS_;
 
     /**
@@ -1147,9 +1273,9 @@ public class FParser
               case 4: yyformat = "syntax error, unexpected {0}, expecting {1} or {2} or {3}"; break;
               case 5: yyformat = "syntax error, unexpected {0}, expecting {1} or {2} or {3} or {4}"; break;
           }
-          yyerror(new MessageFormat(yyformat).format(yystr));
+          yyerror(yyctx.yylocation, new MessageFormat(yyformat).format(yystr));
       } else {
-          yyerror("syntax error");
+          yyerror(yyctx.yylocation, "syntax error");
       }
   }
 
@@ -1376,7 +1502,7 @@ private static final byte[] yycheck_ = yycheck_init();
   private static final int YYNTOKENS_ = 20;
 
 /* Unqualified %code blocks.  */
-/* "bison/FParser.y":31  */
+/* "bison/FParser.y":34  */
 
     private Program astRoot;
 
@@ -1387,18 +1513,18 @@ private static final byte[] yycheck_ = yycheck_init();
     private static ListExpr append(ListExpr list, Expression expression) {
         List<Expression> elements = new ArrayList<>(list.elements());
         elements.add(expression);
-        return new ListExpr(elements);
+        return new ListExpr(elements, list.position());
     }
 
     private static Program append(Program program, Expression expression) {
         List<Expression> expressions = new ArrayList<>(program.expressions());
         expressions.add(expression);
-        return new Program(expressions);
+        return new Program(expressions, program.position());
     }
 
 
-/* "app/src/main/java/ru/lapolitia/parser/FParser.java":1401  */
+/* "app/src/main/java/ru/lapolitia/parser/FParser.java":1527  */
 
 }
-/* "bison/FParser.y":193  */
+/* "bison/FParser.y":196  */
 

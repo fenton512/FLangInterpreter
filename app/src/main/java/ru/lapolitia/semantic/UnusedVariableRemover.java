@@ -26,16 +26,16 @@ public final class UnusedVariableRemover extends AbstractAstTransformer {
         usedNames = collectUsedNames(expression);
         List<Expression> transformed =
                 expression.expressions().stream().map(this::transform).toList();
-        return new Program(filterSequence(transformed));
+        return new Program(filterSequence(transformed), expression.position());
     }
 
     @Override
     public Expression transformListExpr(ListExpr expression) {
         List<Expression> transformed = expression.elements().stream().map(this::transform).toList();
         if (AstShapes.isApplication(new ListExpr(transformed))) {
-            return new ListExpr(transformed);
+            return new ListExpr(transformed, expression.position());
         }
-        return new ListExpr(filterSequence(transformed));
+        return new ListExpr(filterSequence(transformed), expression.position());
     }
 
     @Override
@@ -50,7 +50,10 @@ public final class UnusedVariableRemover extends AbstractAstTransformer {
                                         !(local instanceof Identifier identifier)
                                                 || usedNames.contains(identifier.name()))
                         .toList();
-        return new Prog(new ListExpr(remainingLocals), body);
+        return new Prog(
+                new ListExpr(remainingLocals, expression.locals().position()),
+                body,
+                expression.position());
     }
 
     private List<Expression> filterSequence(List<Expression> expressions) {

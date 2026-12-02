@@ -31,6 +31,7 @@ import ru.lapolitia.interpreter.value.RealValue;
 import ru.lapolitia.interpreter.value.SymbolValue;
 import ru.lapolitia.interpreter.value.Value;
 import ru.lapolitia.interpreter.value.Values;
+import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.stdlib.StandardLibrary;
 
 /** Tree-walking evaluator for the FLang AST. */
@@ -47,17 +48,22 @@ public final class Interpreter {
     }
 
     private final class BreakSignal extends RuntimeException {
-        private BreakSignal() {
+        private final SourcePosition position;
+
+        private BreakSignal(SourcePosition position) {
             super(null, null, false, false);
+            this.position = position;
         }
     }
 
     private final class ReturnSignal extends RuntimeException {
         private final Value value;
+        private final SourcePosition position;
 
-        private ReturnSignal(Value value) {
+        private ReturnSignal(Value value, SourcePosition position) {
             super(null, null, false, false);
             this.value = value;
+            this.position = position;
         }
 
         private Value value() {
@@ -72,9 +78,9 @@ public final class Interpreter {
             try {
                 values.add(eval(expression, global));
             } catch (ReturnSignal signal) {
-                throw new RuntimeError("return used outside a function");
+                throw new RuntimeError("return used outside a function", signal.position);
             } catch (BreakSignal signal) {
-                throw new RuntimeError("break used outside a while loop");
+                throw new RuntimeError("break used outside a while loop", signal.position);
             }
         }
         return List.copyOf(values);
@@ -87,6 +93,19 @@ public final class Interpreter {
     }
 
     private Value eval(Expression expression, Environment environment) {
+        try {
+            return evalInner(expression, environment);
+        } catch (RuntimeError error) {
+            // Attach the position of the innermost evaluated expression with a known source
+            // position, unless a more precise position has already been attached.
+            if (error.position() == null && expression.position() != null) {
+                throw new RuntimeError(error.getMessage(), expression.position());
+            }
+            throw error;
+        }
+    }
+
+    private Value evalInner(Expression expression, Environment environment) {
         return switch (expression) {
             case NumberLiteral number ->
                     number.isInt()
@@ -118,8 +137,10 @@ public final class Interpreter {
             case Prog prog -> evalProg(prog, environment);
             case Cond cond -> evalCond(cond, environment);
             case While whileForm -> evalWhile(whileForm, environment);
-            case Return returnForm -> throw new ReturnSignal(eval(returnForm.value(), environment));
-            case Break breakForm -> throw new BreakSignal();
+            case Return returnForm ->
+                    throw new ReturnSignal(
+                            eval(returnForm.value(), environment), returnForm.position());
+            case Break breakForm -> throw new BreakSignal(breakForm.position());
             case ListExpr list -> evalList(list, environment);
             case Program program -> evalProgram(program, environment);
         };
@@ -200,9 +221,8 @@ public final class Interpreter {
                     frame.define(identifier.name(), environment.lookup(identifier.name()));
                 } catch (RuntimeError error) {
                     throw new RuntimeError(
-                            "prog: local "
-                                    + identifier.name()
-                                    + " has no value in the outer scope");
+                            "prog: local " + identifier.name() + " has no value in the outer scope",
+                            identifier.position());
                 }
             }
         }

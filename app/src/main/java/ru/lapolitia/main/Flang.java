@@ -13,6 +13,7 @@ import ru.lapolitia.interpreter.Interpreter;
 import ru.lapolitia.interpreter.RuntimeError;
 import ru.lapolitia.interpreter.value.Value;
 import ru.lapolitia.interpreter.value.ValuePrinter;
+import ru.lapolitia.lexer.SourcePosition;
 import ru.lapolitia.parser.Parser;
 import ru.lapolitia.semantic.ExpressionSimplifier;
 import ru.lapolitia.semantic.SemanticAnalyzer;
@@ -116,7 +117,8 @@ public class Flang {
             System.err.println(e.getMessage());
             hasError = true;
         } catch (RuntimeError e) {
-            System.err.println("Runtime error: " + e.getMessage());
+            System.err.println(
+                    "Runtime error " + formatLocation(e.position()) + ": " + e.getMessage());
             hasError = true;
         }
     }
@@ -127,9 +129,17 @@ public class Flang {
         }
     }
 
+    private static String formatLocation(SourcePosition position) {
+        if (position == null) {
+            return "in unknown location";
+        }
+        return "in line " + position.line() + ", character " + position.column();
+    }
+
     private static void reportSemanticErrors(List<SemanticError> semanticErrors) {
         for (SemanticError error : semanticErrors) {
-            System.err.println("Semantic error: " + error.message());
+            System.err.println(
+                    "Semantic error " + formatLocation(error.position()) + ": " + error.message());
             hasError = true;
         }
     }
