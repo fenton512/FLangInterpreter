@@ -35,13 +35,6 @@ import ru.lapolitia.lexer.NumberToken;
         return astRoot;
     }
 
-    private static ListExpr listWithHead(Identifier head, Expression... arguments) {
-        List<Expression> elements = new ArrayList<>();
-        elements.add(head);
-        elements.addAll(List.of(arguments));
-        return new ListExpr(elements);
-    }
-
     private static ListExpr append(ListExpr list, Expression expression) {
         List<Expression> elements = new ArrayList<>(list.elements());
         elements.add(expression);
@@ -56,23 +49,40 @@ import ru.lapolitia.lexer.NumberToken;
 
 }
 
-%token QUOTE SETQ FUNC LAMBDA PROG COND WHILE RETURN BREAK EVAL
+%token QUOTE SETQ FUNC LAMBDA PROG COND WHILE RETURN BREAK
 %token LEFT_PAREN RIGHT_PAREN QUOTE_SYM
 %token NULL
 %token <NumberToken> NUMBER
 %token <String> IDENTIFIER
 %token <Boolean> TRUE FALSE
-%token OP_PLUS OP_MINUS OP_TIMES OP_DIVIDE
-%token HEAD TAIL CONS
-%token EQUAL NONEQUAL LESS LESSEQ GREATER GREATEREQ
-%token ISINT ISREAL ISBOOL ISNULL ISATOM ISLIST
-%token AND OR XOR NOT
 
-%type <Program> program
+%type <Program> programOP_PLUS,
+    OP_MINUS,
+    OP_TIMES,
+    OP_DIVIDE,
+    HEAD,
+    TAIL,
+    CONS,
+    EQUAL,
+    NONEQUAL,
+    LESS,
+    LESSEQ,
+    GREATER,
+    GREATEREQ,
+
+    ISINT,
+    ISREAL,
+    ISBOOL,
+    ISNULL,
+    ISATOM,
+    ISLIST,
+
+    AND,
+    OR,
+    XOR,
+    NOT,
 %type <Expression> element literal list
 %type <QuoteExpr> quoted_element
-%type <Identifier> operator_symbol arithmetic_operator list_unary_operator
-%type <Identifier> comparison_operator predicate_operator logical_operator
 %type <ListExpr> element_list_opt element_list parameter_list identifier_list_opt
 %type <ListExpr> identifier_list element_sequence
 %type <SetQ> setq_form
@@ -83,8 +93,6 @@ import ru.lapolitia.lexer.NumberToken;
 %type <While> while_form
 %type <Return> return_form
 %type <Break> break_form
-%type <ListExpr> arithmetic_call list_call comparison_call predicate_call
-%type <ListExpr> logical_call eval_call
 
 %start program
 
@@ -115,48 +123,7 @@ literal
 /* Quote syntax: 'element or (quote element). */
 quoted_element
     : QUOTE_SYM element { $$ = new QuoteExpr($2); }
-    | QUOTE_SYM operator_symbol { $$ = new QuoteExpr($2); }
     | LEFT_PAREN QUOTE element RIGHT_PAREN { $$ = new QuoteExpr($3); }
-    ;
-
-operator_symbol
-    : arithmetic_operator { $$ = $1; }
-    ;
-
-arithmetic_operator
-    : OP_PLUS { $$ = new Identifier("plus"); }
-    | OP_MINUS { $$ = new Identifier("minus"); }
-    | OP_TIMES { $$ = new Identifier("times"); }
-    | OP_DIVIDE { $$ = new Identifier("divide"); }
-    ;
-
-list_unary_operator
-    : HEAD { $$ = new Identifier("head"); }
-    | TAIL { $$ = new Identifier("tail"); }
-    ;
-
-comparison_operator
-    : EQUAL { $$ = new Identifier("equal"); }
-    | NONEQUAL { $$ = new Identifier("nonequal"); }
-    | LESS { $$ = new Identifier("less"); }
-    | LESSEQ { $$ = new Identifier("lesseq"); }
-    | GREATER { $$ = new Identifier("greater"); }
-    | GREATEREQ { $$ = new Identifier("greatereq"); }
-    ;
-
-predicate_operator
-    : ISINT { $$ = new Identifier("isint"); }
-    | ISREAL { $$ = new Identifier("isreal"); }
-    | ISBOOL { $$ = new Identifier("isbool"); }
-    | ISNULL { $$ = new Identifier("isnull"); }
-    | ISATOM { $$ = new Identifier("isatom"); }
-    | ISLIST { $$ = new Identifier("islist"); }
-    ;
-
-logical_operator
-    : AND { $$ = new Identifier("and"); }
-    | OR { $$ = new Identifier("or"); }
-    | XOR { $$ = new Identifier("xor"); }
     ;
 
 /* General lists and special forms. */
@@ -170,12 +137,6 @@ list
     | while_form { $$ = $1; }
     | return_form { $$ = $1; }
     | break_form { $$ = $1; }
-    | arithmetic_call { $$ = $1; }
-    | list_call { $$ = $1; }
-    | comparison_call { $$ = $1; }
-    | predicate_call { $$ = $1; }
-    | logical_call { $$ = $1; }
-    | eval_call { $$ = $1; }
     ;
 
 /* Zero or more elements, allowing () and (func-name ...). */
@@ -251,41 +212,6 @@ identifier_list
 element_sequence
     : element { $$ = new ListExpr(List.of($1)); }
     | element_sequence element { $$ = append($1, $2); }
-    ;
-
-/* Predefined function calls. */
-arithmetic_call
-        : LEFT_PAREN arithmetic_operator element element RIGHT_PAREN
-            { $$ = listWithHead($2, $3, $4); }
-    ;
-
-list_call
-        : LEFT_PAREN list_unary_operator element RIGHT_PAREN
-            { $$ = listWithHead($2, $3); }
-        | LEFT_PAREN CONS element element RIGHT_PAREN
-            { $$ = listWithHead(new Identifier("cons"), $3, $4); }
-    ;
-
-comparison_call
-        : LEFT_PAREN comparison_operator element element RIGHT_PAREN
-            { $$ = listWithHead($2, $3, $4); }
-    ;
-
-predicate_call
-        : LEFT_PAREN predicate_operator element RIGHT_PAREN
-            { $$ = listWithHead($2, $3); }
-    ;
-
-logical_call
-        : LEFT_PAREN logical_operator element element RIGHT_PAREN
-            { $$ = listWithHead($2, $3, $4); }
-        | LEFT_PAREN NOT element RIGHT_PAREN
-            { $$ = listWithHead(new Identifier("not"), $3); }
-    ;
-
-eval_call
-        : LEFT_PAREN EVAL element RIGHT_PAREN
-            { $$ = listWithHead(new Identifier("eval"), $3); }
     ;
 
 %%

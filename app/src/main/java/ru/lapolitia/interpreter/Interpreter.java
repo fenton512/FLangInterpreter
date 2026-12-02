@@ -19,7 +19,6 @@ import ru.lapolitia.ast.QuoteExpr;
 import ru.lapolitia.ast.Return;
 import ru.lapolitia.ast.SetQ;
 import ru.lapolitia.ast.While;
-import ru.lapolitia.interpreter.builtin.Builtins;
 import ru.lapolitia.interpreter.value.BoolValue;
 import ru.lapolitia.interpreter.value.BuiltinValue;
 import ru.lapolitia.interpreter.value.Callable;
@@ -32,6 +31,7 @@ import ru.lapolitia.interpreter.value.RealValue;
 import ru.lapolitia.interpreter.value.SymbolValue;
 import ru.lapolitia.interpreter.value.Value;
 import ru.lapolitia.interpreter.value.Values;
+import ru.lapolitia.stdlib.StandardLibrary;
 
 /** Tree-walking evaluator for the FLang AST. */
 public final class Interpreter {
@@ -39,7 +39,7 @@ public final class Interpreter {
 
     public Interpreter() {
         global = new Environment(null);
-        Builtins.install(global, this::evaluateData);
+        StandardLibrary.link(global, this::evaluateData);
     }
 
     public Environment globalEnvironment() {

@@ -58,6 +58,21 @@ class InterpreterTest {
     }
 
     @Test
+    void passesStandardFunctionsAsArguments() throws IOException {
+        String source =
+                """
+                (func foldl (f acc lst)
+                    (cond (isnull lst) acc
+                        (foldl f (f acc (head lst)) (tail lst))))
+                (foldl plus 0 (1 2 3 4 5))
+                """;
+        assertEquals("15", evalText(source));
+
+        // A standard function can also be stored in a variable and called through it.
+        assertEquals(List.of("<builtin plus>", "3"), evalAll("(setq add plus) (add 1 2)"));
+    }
+
+    @Test
     void distinguishesApplicationsFromSequences() throws IOException {
         assertEquals("8", evalText("((lambda (a) (plus a a)) 4)"));
         assertEquals("3", evalText("((lambda () (plus 1 2)))"));

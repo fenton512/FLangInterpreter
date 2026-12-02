@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,47 +18,28 @@ import ru.lapolitia.ast.Prog;
 import ru.lapolitia.ast.Program;
 import ru.lapolitia.ast.QuoteExpr;
 import ru.lapolitia.ast.SetQ;
+import ru.lapolitia.stdlib.StandardLibrary;
 
 public final class DeclarationVisitor extends AbstractAstVisitor {
-    private static final Set<String> BUILT_IN_NAMES =
-            Set.of(
-                    "quote",
-                    "setq",
-                    "func",
-                    "lambda",
-                    "prog",
-                    "cond",
-                    "while",
-                    "return",
-                    "break",
-                    "eval",
-                    "plus",
-                    "minus",
-                    "times",
-                    "divide",
-                    "head",
-                    "first",
-                    "tail",
-                    "cons",
-                    "equal",
-                    "nonequal",
-                    "less",
-                    "lesseq",
-                    "greater",
-                    "greatereq",
-                    "isint",
-                    "isreal",
-                    "isbool",
-                    "isnull",
-                    "isatom",
-                    "islist",
-                    "and",
-                    "or",
-                    "xor",
-                    "not",
-                    "true",
-                    "false",
-                    "null");
+    /** Special forms: syntax keywords that are never treated as ordinary identifiers. */
+    private static final Set<String> SPECIAL_FORM_NAMES =
+            Set.of("quote", "setq", "func", "lambda", "prog", "cond", "while", "return", "break");
+
+    private static final Set<String> LITERAL_NAMES = Set.of("true", "false", "null");
+
+    /**
+     * Names predefined by the language: special forms, literals, and the standard functions
+     * linked by {@link StandardLibrary}. None of them may be declared or assigned to, and using
+     * them never requires a prior declaration.
+     */
+    private static final Set<String> BUILT_IN_NAMES = builtInNames();
+
+    private static Set<String> builtInNames() {
+        Set<String> names = new HashSet<>(SPECIAL_FORM_NAMES);
+        names.addAll(LITERAL_NAMES);
+        names.addAll(StandardLibrary.functionNames());
+        return Set.copyOf(names);
+    }
 
     private final List<SemanticError> errors = new ArrayList<>();
     private final Deque<Map<String, SymbolKind>> scopes = new ArrayDeque<>();
@@ -72,7 +54,7 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
 
     @Override
     public void visitIdentifier(Identifier expression) {
-        if (find(expression.name()) == null) {
+        if (find(expression.name()) == null && !isStandardFunction(expression.name())) {
             report("unknown identifier: " + expression.name());
         }
     }
@@ -194,6 +176,15 @@ public final class DeclarationVisitor extends AbstractAstVisitor {
 
     private boolean isBuiltIn(String name) {
         return BUILT_IN_NAMES.contains(name);
+    }
+
+    /**
+     * Standard functions are predefined bindings linked by the interpreter, so they can be
+     * referenced as ordinary identifiers anywhere, for example passed as function arguments
+     * without evaluation: {@code (foldl plus 0 lst)}.
+     */
+    private boolean isStandardFunction(String name) {
+        return StandardLibrary.functionNames().contains(name);
     }
 
     private void report(String message) {

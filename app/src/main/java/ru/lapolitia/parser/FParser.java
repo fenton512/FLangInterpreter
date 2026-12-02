@@ -115,70 +115,34 @@ public class FParser
     S_WHILE(9),                    /* WHILE  */
     S_RETURN(10),                  /* RETURN  */
     S_BREAK(11),                   /* BREAK  */
-    S_EVAL(12),                    /* EVAL  */
-    S_LEFT_PAREN(13),              /* LEFT_PAREN  */
-    S_RIGHT_PAREN(14),             /* RIGHT_PAREN  */
-    S_QUOTE_SYM(15),               /* QUOTE_SYM  */
-    S_NULL(16),                    /* NULL  */
-    S_NUMBER(17),                  /* NUMBER  */
-    S_IDENTIFIER(18),              /* IDENTIFIER  */
-    S_TRUE(19),                    /* TRUE  */
-    S_FALSE(20),                   /* FALSE  */
-    S_OP_PLUS(21),                 /* OP_PLUS  */
-    S_OP_MINUS(22),                /* OP_MINUS  */
-    S_OP_TIMES(23),                /* OP_TIMES  */
-    S_OP_DIVIDE(24),               /* OP_DIVIDE  */
-    S_HEAD(25),                    /* HEAD  */
-    S_TAIL(26),                    /* TAIL  */
-    S_CONS(27),                    /* CONS  */
-    S_EQUAL(28),                   /* EQUAL  */
-    S_NONEQUAL(29),                /* NONEQUAL  */
-    S_LESS(30),                    /* LESS  */
-    S_LESSEQ(31),                  /* LESSEQ  */
-    S_GREATER(32),                 /* GREATER  */
-    S_GREATEREQ(33),               /* GREATEREQ  */
-    S_ISINT(34),                   /* ISINT  */
-    S_ISREAL(35),                  /* ISREAL  */
-    S_ISBOOL(36),                  /* ISBOOL  */
-    S_ISNULL(37),                  /* ISNULL  */
-    S_ISATOM(38),                  /* ISATOM  */
-    S_ISLIST(39),                  /* ISLIST  */
-    S_AND(40),                     /* AND  */
-    S_OR(41),                      /* OR  */
-    S_XOR(42),                     /* XOR  */
-    S_NOT(43),                     /* NOT  */
-    S_YYACCEPT(44),                /* $accept  */
-    S_program(45),                 /* program  */
-    S_element(46),                 /* element  */
-    S_literal(47),                 /* literal  */
-    S_quoted_element(48),          /* quoted_element  */
-    S_operator_symbol(49),         /* operator_symbol  */
-    S_arithmetic_operator(50),     /* arithmetic_operator  */
-    S_list_unary_operator(51),     /* list_unary_operator  */
-    S_comparison_operator(52),     /* comparison_operator  */
-    S_predicate_operator(53),      /* predicate_operator  */
-    S_logical_operator(54),        /* logical_operator  */
-    S_list(55),                    /* list  */
-    S_element_list_opt(56),        /* element_list_opt  */
-    S_element_list(57),            /* element_list  */
-    S_setq_form(58),               /* setq_form  */
-    S_func_form(59),               /* func_form  */
-    S_lambda_form(60),             /* lambda_form  */
-    S_prog_form(61),               /* prog_form  */
-    S_cond_form(62),               /* cond_form  */
-    S_while_form(63),              /* while_form  */
-    S_return_form(64),             /* return_form  */
-    S_break_form(65),              /* break_form  */
-    S_parameter_list(66),          /* parameter_list  */
-    S_identifier_list_opt(67),     /* identifier_list_opt  */
-    S_identifier_list(68),         /* identifier_list  */
-    S_element_sequence(69),        /* element_sequence  */
-    S_arithmetic_call(70),         /* arithmetic_call  */
-    S_list_call(71),               /* list_call  */
-    S_comparison_call(72),         /* comparison_call  */
-    S_predicate_call(73),          /* predicate_call  */
-    S_logical_call(74),            /* logical_call  */
-    S_eval_call(75);               /* eval_call  */
+    S_LEFT_PAREN(12),              /* LEFT_PAREN  */
+    S_RIGHT_PAREN(13),             /* RIGHT_PAREN  */
+    S_QUOTE_SYM(14),               /* QUOTE_SYM  */
+    S_NULL(15),                    /* NULL  */
+    S_NUMBER(16),                  /* NUMBER  */
+    S_IDENTIFIER(17),              /* IDENTIFIER  */
+    S_TRUE(18),                    /* TRUE  */
+    S_FALSE(19),                   /* FALSE  */
+    S_YYACCEPT(20),                /* $accept  */
+    S_program(21),                 /* program  */
+    S_element(22),                 /* element  */
+    S_literal(23),                 /* literal  */
+    S_quoted_element(24),          /* quoted_element  */
+    S_list(25),                    /* list  */
+    S_element_list_opt(26),        /* element_list_opt  */
+    S_element_list(27),            /* element_list  */
+    S_setq_form(28),               /* setq_form  */
+    S_func_form(29),               /* func_form  */
+    S_lambda_form(30),             /* lambda_form  */
+    S_prog_form(31),               /* prog_form  */
+    S_cond_form(32),               /* cond_form  */
+    S_while_form(33),              /* while_form  */
+    S_return_form(34),             /* return_form  */
+    S_break_form(35),              /* break_form  */
+    S_parameter_list(36),          /* parameter_list  */
+    S_identifier_list_opt(37),     /* identifier_list_opt  */
+    S_identifier_list(38),         /* identifier_list  */
+    S_element_sequence(39);        /* element_sequence  */
 
 
     private final int yycode_;
@@ -200,7 +164,6 @@ public class FParser
       SymbolKind.S_WHILE,
       SymbolKind.S_RETURN,
       SymbolKind.S_BREAK,
-      SymbolKind.S_EVAL,
       SymbolKind.S_LEFT_PAREN,
       SymbolKind.S_RIGHT_PAREN,
       SymbolKind.S_QUOTE_SYM,
@@ -209,40 +172,11 @@ public class FParser
       SymbolKind.S_IDENTIFIER,
       SymbolKind.S_TRUE,
       SymbolKind.S_FALSE,
-      SymbolKind.S_OP_PLUS,
-      SymbolKind.S_OP_MINUS,
-      SymbolKind.S_OP_TIMES,
-      SymbolKind.S_OP_DIVIDE,
-      SymbolKind.S_HEAD,
-      SymbolKind.S_TAIL,
-      SymbolKind.S_CONS,
-      SymbolKind.S_EQUAL,
-      SymbolKind.S_NONEQUAL,
-      SymbolKind.S_LESS,
-      SymbolKind.S_LESSEQ,
-      SymbolKind.S_GREATER,
-      SymbolKind.S_GREATEREQ,
-      SymbolKind.S_ISINT,
-      SymbolKind.S_ISREAL,
-      SymbolKind.S_ISBOOL,
-      SymbolKind.S_ISNULL,
-      SymbolKind.S_ISATOM,
-      SymbolKind.S_ISLIST,
-      SymbolKind.S_AND,
-      SymbolKind.S_OR,
-      SymbolKind.S_XOR,
-      SymbolKind.S_NOT,
       SymbolKind.S_YYACCEPT,
       SymbolKind.S_program,
       SymbolKind.S_element,
       SymbolKind.S_literal,
       SymbolKind.S_quoted_element,
-      SymbolKind.S_operator_symbol,
-      SymbolKind.S_arithmetic_operator,
-      SymbolKind.S_list_unary_operator,
-      SymbolKind.S_comparison_operator,
-      SymbolKind.S_predicate_operator,
-      SymbolKind.S_logical_operator,
       SymbolKind.S_list,
       SymbolKind.S_element_list_opt,
       SymbolKind.S_element_list,
@@ -257,13 +191,7 @@ public class FParser
       SymbolKind.S_parameter_list,
       SymbolKind.S_identifier_list_opt,
       SymbolKind.S_identifier_list,
-      SymbolKind.S_element_sequence,
-      SymbolKind.S_arithmetic_call,
-      SymbolKind.S_list_call,
-      SymbolKind.S_comparison_call,
-      SymbolKind.S_predicate_call,
-      SymbolKind.S_logical_call,
-      SymbolKind.S_eval_call
+      SymbolKind.S_element_sequence
     };
 
     static final SymbolKind get(int code) {
@@ -282,20 +210,13 @@ public class FParser
     return new String[]
     {
   "end of file", "error", "invalid token", "QUOTE", "SETQ", "FUNC",
-  "LAMBDA", "PROG", "COND", "WHILE", "RETURN", "BREAK", "EVAL",
-  "LEFT_PAREN", "RIGHT_PAREN", "QUOTE_SYM", "NULL", "NUMBER", "IDENTIFIER",
-  "TRUE", "FALSE", "OP_PLUS", "OP_MINUS", "OP_TIMES", "OP_DIVIDE", "HEAD",
-  "TAIL", "CONS", "EQUAL", "NONEQUAL", "LESS", "LESSEQ", "GREATER",
-  "GREATEREQ", "ISINT", "ISREAL", "ISBOOL", "ISNULL", "ISATOM", "ISLIST",
-  "AND", "OR", "XOR", "NOT", "$accept", "program", "element", "literal",
-  "quoted_element", "operator_symbol", "arithmetic_operator",
-  "list_unary_operator", "comparison_operator", "predicate_operator",
-  "logical_operator", "list", "element_list_opt", "element_list",
-  "setq_form", "func_form", "lambda_form", "prog_form", "cond_form",
-  "while_form", "return_form", "break_form", "parameter_list",
-  "identifier_list_opt", "identifier_list", "element_sequence",
-  "arithmetic_call", "list_call", "comparison_call", "predicate_call",
-  "logical_call", "eval_call", null
+  "LAMBDA", "PROG", "COND", "WHILE", "RETURN", "BREAK", "LEFT_PAREN",
+  "RIGHT_PAREN", "QUOTE_SYM", "NULL", "NUMBER", "IDENTIFIER", "TRUE",
+  "FALSE", "$accept", "program", "element", "literal", "quoted_element",
+  "list", "element_list_opt", "element_list", "setq_form", "func_form",
+  "lambda_form", "prog_form", "cond_form", "while_form", "return_form",
+  "break_form", "parameter_list", "identifier_list_opt", "identifier_list",
+  "element_sequence", null
     };
   }
 
@@ -336,70 +257,22 @@ public class FParser
     static final int RETURN = 265;
     /** Token BREAK, to be returned by the scanner.  */
     static final int BREAK = 266;
-    /** Token EVAL, to be returned by the scanner.  */
-    static final int EVAL = 267;
     /** Token LEFT_PAREN, to be returned by the scanner.  */
-    static final int LEFT_PAREN = 268;
+    static final int LEFT_PAREN = 267;
     /** Token RIGHT_PAREN, to be returned by the scanner.  */
-    static final int RIGHT_PAREN = 269;
+    static final int RIGHT_PAREN = 268;
     /** Token QUOTE_SYM, to be returned by the scanner.  */
-    static final int QUOTE_SYM = 270;
+    static final int QUOTE_SYM = 269;
     /** Token NULL, to be returned by the scanner.  */
-    static final int NULL = 271;
+    static final int NULL = 270;
     /** Token NUMBER, to be returned by the scanner.  */
-    static final int NUMBER = 272;
+    static final int NUMBER = 271;
     /** Token IDENTIFIER, to be returned by the scanner.  */
-    static final int IDENTIFIER = 273;
+    static final int IDENTIFIER = 272;
     /** Token TRUE, to be returned by the scanner.  */
-    static final int TRUE = 274;
+    static final int TRUE = 273;
     /** Token FALSE, to be returned by the scanner.  */
-    static final int FALSE = 275;
-    /** Token OP_PLUS, to be returned by the scanner.  */
-    static final int OP_PLUS = 276;
-    /** Token OP_MINUS, to be returned by the scanner.  */
-    static final int OP_MINUS = 277;
-    /** Token OP_TIMES, to be returned by the scanner.  */
-    static final int OP_TIMES = 278;
-    /** Token OP_DIVIDE, to be returned by the scanner.  */
-    static final int OP_DIVIDE = 279;
-    /** Token HEAD, to be returned by the scanner.  */
-    static final int HEAD = 280;
-    /** Token TAIL, to be returned by the scanner.  */
-    static final int TAIL = 281;
-    /** Token CONS, to be returned by the scanner.  */
-    static final int CONS = 282;
-    /** Token EQUAL, to be returned by the scanner.  */
-    static final int EQUAL = 283;
-    /** Token NONEQUAL, to be returned by the scanner.  */
-    static final int NONEQUAL = 284;
-    /** Token LESS, to be returned by the scanner.  */
-    static final int LESS = 285;
-    /** Token LESSEQ, to be returned by the scanner.  */
-    static final int LESSEQ = 286;
-    /** Token GREATER, to be returned by the scanner.  */
-    static final int GREATER = 287;
-    /** Token GREATEREQ, to be returned by the scanner.  */
-    static final int GREATEREQ = 288;
-    /** Token ISINT, to be returned by the scanner.  */
-    static final int ISINT = 289;
-    /** Token ISREAL, to be returned by the scanner.  */
-    static final int ISREAL = 290;
-    /** Token ISBOOL, to be returned by the scanner.  */
-    static final int ISBOOL = 291;
-    /** Token ISNULL, to be returned by the scanner.  */
-    static final int ISNULL = 292;
-    /** Token ISATOM, to be returned by the scanner.  */
-    static final int ISATOM = 293;
-    /** Token ISLIST, to be returned by the scanner.  */
-    static final int ISLIST = 294;
-    /** Token AND, to be returned by the scanner.  */
-    static final int AND = 295;
-    /** Token OR, to be returned by the scanner.  */
-    static final int OR = 296;
-    /** Token XOR, to be returned by the scanner.  */
-    static final int XOR = 297;
-    /** Token NOT, to be returned by the scanner.  */
-    static final int NOT = 298;
+    static final int FALSE = 274;
 
     /** Deprecated, use YYEOF instead.  */
     public static final int EOF = YYEOF;
@@ -599,552 +472,293 @@ public class FParser
       {
           case 2: /* program: element  */
   if (yyn == 2)
-    /* "bison/FParser.y":95  */
+    /* "bison/FParser.y":79  */
               { astRoot = new Program(List.of(((Expression)(yystack.valueAt (0))))); yyval = astRoot; };
   break;
 
 
   case 3: /* program: program element  */
   if (yyn == 3)
-    /* "bison/FParser.y":96  */
+    /* "bison/FParser.y":80  */
                       { astRoot = append(((Program)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); yyval = astRoot; };
   break;
 
 
   case 4: /* element: IDENTIFIER  */
   if (yyn == 4)
-    /* "bison/FParser.y":101  */
+    /* "bison/FParser.y":85  */
                  { yyval = new Identifier(((String)(yystack.valueAt (0)))); };
   break;
 
 
   case 5: /* element: literal  */
   if (yyn == 5)
-    /* "bison/FParser.y":102  */
+    /* "bison/FParser.y":86  */
               { yyval = ((Expression)(yystack.valueAt (0))); };
   break;
 
 
   case 6: /* element: list  */
   if (yyn == 6)
-    /* "bison/FParser.y":103  */
+    /* "bison/FParser.y":87  */
            { yyval = ((Expression)(yystack.valueAt (0))); };
   break;
 
 
   case 7: /* element: quoted_element  */
   if (yyn == 7)
-    /* "bison/FParser.y":104  */
+    /* "bison/FParser.y":88  */
                      { yyval = ((QuoteExpr)(yystack.valueAt (0))); };
   break;
 
 
   case 8: /* literal: NUMBER  */
   if (yyn == 8)
-    /* "bison/FParser.y":109  */
+    /* "bison/FParser.y":93  */
              { yyval = new NumberLiteral(((NumberToken)(yystack.valueAt (0))).value(), ((NumberToken)(yystack.valueAt (0))).isInt()); };
   break;
 
 
   case 9: /* literal: TRUE  */
   if (yyn == 9)
-    /* "bison/FParser.y":110  */
+    /* "bison/FParser.y":94  */
            { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0)))); };
   break;
 
 
   case 10: /* literal: FALSE  */
   if (yyn == 10)
-    /* "bison/FParser.y":111  */
+    /* "bison/FParser.y":95  */
             { yyval = new BooleanLiteral(((Boolean)(yystack.valueAt (0)))); };
   break;
 
 
   case 11: /* literal: NULL  */
   if (yyn == 11)
-    /* "bison/FParser.y":112  */
+    /* "bison/FParser.y":96  */
            { yyval = new NullLiteral(); };
   break;
 
 
   case 12: /* quoted_element: QUOTE_SYM element  */
   if (yyn == 12)
-    /* "bison/FParser.y":117  */
+    /* "bison/FParser.y":101  */
                         { yyval = new QuoteExpr(((Expression)(yystack.valueAt (0)))); };
   break;
 
 
-  case 13: /* quoted_element: QUOTE_SYM operator_symbol  */
+  case 13: /* quoted_element: LEFT_PAREN QUOTE element RIGHT_PAREN  */
   if (yyn == 13)
-    /* "bison/FParser.y":118  */
-                                { yyval = new QuoteExpr(((Identifier)(yystack.valueAt (0)))); };
-  break;
-
-
-  case 14: /* quoted_element: LEFT_PAREN QUOTE element RIGHT_PAREN  */
-  if (yyn == 14)
-    /* "bison/FParser.y":119  */
+    /* "bison/FParser.y":102  */
                                            { yyval = new QuoteExpr(((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 15: /* operator_symbol: arithmetic_operator  */
-  if (yyn == 15)
-    /* "bison/FParser.y":123  */
-                          { yyval = ((Identifier)(yystack.valueAt (0))); };
-  break;
-
-
-  case 16: /* arithmetic_operator: OP_PLUS  */
-  if (yyn == 16)
-    /* "bison/FParser.y":127  */
-              { yyval = new Identifier("plus"); };
-  break;
-
-
-  case 17: /* arithmetic_operator: OP_MINUS  */
-  if (yyn == 17)
-    /* "bison/FParser.y":128  */
-               { yyval = new Identifier("minus"); };
-  break;
-
-
-  case 18: /* arithmetic_operator: OP_TIMES  */
-  if (yyn == 18)
-    /* "bison/FParser.y":129  */
-               { yyval = new Identifier("times"); };
-  break;
-
-
-  case 19: /* arithmetic_operator: OP_DIVIDE  */
-  if (yyn == 19)
-    /* "bison/FParser.y":130  */
-                { yyval = new Identifier("divide"); };
-  break;
-
-
-  case 20: /* list_unary_operator: HEAD  */
-  if (yyn == 20)
-    /* "bison/FParser.y":134  */
-           { yyval = new Identifier("head"); };
-  break;
-
-
-  case 21: /* list_unary_operator: TAIL  */
-  if (yyn == 21)
-    /* "bison/FParser.y":135  */
-           { yyval = new Identifier("tail"); };
-  break;
-
-
-  case 22: /* comparison_operator: EQUAL  */
-  if (yyn == 22)
-    /* "bison/FParser.y":139  */
-            { yyval = new Identifier("equal"); };
-  break;
-
-
-  case 23: /* comparison_operator: NONEQUAL  */
-  if (yyn == 23)
-    /* "bison/FParser.y":140  */
-               { yyval = new Identifier("nonequal"); };
-  break;
-
-
-  case 24: /* comparison_operator: LESS  */
-  if (yyn == 24)
-    /* "bison/FParser.y":141  */
-           { yyval = new Identifier("less"); };
-  break;
-
-
-  case 25: /* comparison_operator: LESSEQ  */
-  if (yyn == 25)
-    /* "bison/FParser.y":142  */
-             { yyval = new Identifier("lesseq"); };
-  break;
-
-
-  case 26: /* comparison_operator: GREATER  */
-  if (yyn == 26)
-    /* "bison/FParser.y":143  */
-              { yyval = new Identifier("greater"); };
-  break;
-
-
-  case 27: /* comparison_operator: GREATEREQ  */
-  if (yyn == 27)
-    /* "bison/FParser.y":144  */
-                { yyval = new Identifier("greatereq"); };
-  break;
-
-
-  case 28: /* predicate_operator: ISINT  */
-  if (yyn == 28)
-    /* "bison/FParser.y":148  */
-            { yyval = new Identifier("isint"); };
-  break;
-
-
-  case 29: /* predicate_operator: ISREAL  */
-  if (yyn == 29)
-    /* "bison/FParser.y":149  */
-             { yyval = new Identifier("isreal"); };
-  break;
-
-
-  case 30: /* predicate_operator: ISBOOL  */
-  if (yyn == 30)
-    /* "bison/FParser.y":150  */
-             { yyval = new Identifier("isbool"); };
-  break;
-
-
-  case 31: /* predicate_operator: ISNULL  */
-  if (yyn == 31)
-    /* "bison/FParser.y":151  */
-             { yyval = new Identifier("isnull"); };
-  break;
-
-
-  case 32: /* predicate_operator: ISATOM  */
-  if (yyn == 32)
-    /* "bison/FParser.y":152  */
-             { yyval = new Identifier("isatom"); };
-  break;
-
-
-  case 33: /* predicate_operator: ISLIST  */
-  if (yyn == 33)
-    /* "bison/FParser.y":153  */
-             { yyval = new Identifier("islist"); };
-  break;
-
-
-  case 34: /* logical_operator: AND  */
-  if (yyn == 34)
-    /* "bison/FParser.y":157  */
-          { yyval = new Identifier("and"); };
-  break;
-
-
-  case 35: /* logical_operator: OR  */
-  if (yyn == 35)
-    /* "bison/FParser.y":158  */
-         { yyval = new Identifier("or"); };
-  break;
-
-
-  case 36: /* logical_operator: XOR  */
-  if (yyn == 36)
-    /* "bison/FParser.y":159  */
-          { yyval = new Identifier("xor"); };
-  break;
-
-
-  case 37: /* list: LEFT_PAREN element_list_opt RIGHT_PAREN  */
-  if (yyn == 37)
-    /* "bison/FParser.y":164  */
+  case 14: /* list: LEFT_PAREN element_list_opt RIGHT_PAREN  */
+  if (yyn == 14)
+    /* "bison/FParser.y":107  */
                                               { yyval = ((ListExpr)(yystack.valueAt (1))); };
   break;
 
 
-  case 38: /* list: setq_form  */
-  if (yyn == 38)
-    /* "bison/FParser.y":165  */
+  case 15: /* list: setq_form  */
+  if (yyn == 15)
+    /* "bison/FParser.y":108  */
                 { yyval = ((SetQ)(yystack.valueAt (0))); };
   break;
 
 
-  case 39: /* list: func_form  */
-  if (yyn == 39)
-    /* "bison/FParser.y":166  */
+  case 16: /* list: func_form  */
+  if (yyn == 16)
+    /* "bison/FParser.y":109  */
                 { yyval = ((Func)(yystack.valueAt (0))); };
   break;
 
 
-  case 40: /* list: lambda_form  */
-  if (yyn == 40)
-    /* "bison/FParser.y":167  */
+  case 17: /* list: lambda_form  */
+  if (yyn == 17)
+    /* "bison/FParser.y":110  */
                   { yyval = ((Lambda)(yystack.valueAt (0))); };
   break;
 
 
-  case 41: /* list: prog_form  */
-  if (yyn == 41)
-    /* "bison/FParser.y":168  */
+  case 18: /* list: prog_form  */
+  if (yyn == 18)
+    /* "bison/FParser.y":111  */
                 { yyval = ((Prog)(yystack.valueAt (0))); };
   break;
 
 
-  case 42: /* list: cond_form  */
-  if (yyn == 42)
-    /* "bison/FParser.y":169  */
+  case 19: /* list: cond_form  */
+  if (yyn == 19)
+    /* "bison/FParser.y":112  */
                 { yyval = ((Cond)(yystack.valueAt (0))); };
   break;
 
 
-  case 43: /* list: while_form  */
-  if (yyn == 43)
-    /* "bison/FParser.y":170  */
+  case 20: /* list: while_form  */
+  if (yyn == 20)
+    /* "bison/FParser.y":113  */
                  { yyval = ((While)(yystack.valueAt (0))); };
   break;
 
 
-  case 44: /* list: return_form  */
-  if (yyn == 44)
-    /* "bison/FParser.y":171  */
+  case 21: /* list: return_form  */
+  if (yyn == 21)
+    /* "bison/FParser.y":114  */
                   { yyval = ((Return)(yystack.valueAt (0))); };
   break;
 
 
-  case 45: /* list: break_form  */
-  if (yyn == 45)
-    /* "bison/FParser.y":172  */
+  case 22: /* list: break_form  */
+  if (yyn == 22)
+    /* "bison/FParser.y":115  */
                  { yyval = ((Break)(yystack.valueAt (0))); };
   break;
 
 
-  case 46: /* list: arithmetic_call  */
-  if (yyn == 46)
-    /* "bison/FParser.y":173  */
-                      { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 47: /* list: list_call  */
-  if (yyn == 47)
-    /* "bison/FParser.y":174  */
-                { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 48: /* list: comparison_call  */
-  if (yyn == 48)
-    /* "bison/FParser.y":175  */
-                      { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 49: /* list: predicate_call  */
-  if (yyn == 49)
-    /* "bison/FParser.y":176  */
-                     { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 50: /* list: logical_call  */
-  if (yyn == 50)
-    /* "bison/FParser.y":177  */
-                   { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 51: /* list: eval_call  */
-  if (yyn == 51)
-    /* "bison/FParser.y":178  */
-                { yyval = ((ListExpr)(yystack.valueAt (0))); };
-  break;
-
-
-  case 52: /* element_list_opt: %empty  */
-  if (yyn == 52)
-    /* "bison/FParser.y":183  */
+  case 23: /* element_list_opt: %empty  */
+  if (yyn == 23)
+    /* "bison/FParser.y":120  */
              { yyval = new ListExpr(List.of()); };
   break;
 
 
-  case 53: /* element_list_opt: element_list  */
-  if (yyn == 53)
-    /* "bison/FParser.y":184  */
+  case 24: /* element_list_opt: element_list  */
+  if (yyn == 24)
+    /* "bison/FParser.y":121  */
                    { yyval = ((ListExpr)(yystack.valueAt (0))); };
   break;
 
 
-  case 54: /* element_list: element  */
-  if (yyn == 54)
-    /* "bison/FParser.y":188  */
+  case 25: /* element_list: element  */
+  if (yyn == 25)
+    /* "bison/FParser.y":125  */
               { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0))))); };
   break;
 
 
-  case 55: /* element_list: element_list element  */
-  if (yyn == 55)
-    /* "bison/FParser.y":189  */
+  case 26: /* element_list: element_list element  */
+  if (yyn == 26)
+    /* "bison/FParser.y":126  */
                            { yyval = append(((ListExpr)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); };
   break;
 
 
-  case 56: /* setq_form: LEFT_PAREN SETQ IDENTIFIER element RIGHT_PAREN  */
-  if (yyn == 56)
-    /* "bison/FParser.y":195  */
+  case 27: /* setq_form: LEFT_PAREN SETQ IDENTIFIER element RIGHT_PAREN  */
+  if (yyn == 27)
+    /* "bison/FParser.y":132  */
             { yyval = new SetQ(new Identifier(((String)(yystack.valueAt (2)))), ((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 57: /* func_form: LEFT_PAREN FUNC IDENTIFIER parameter_list element RIGHT_PAREN  */
-  if (yyn == 57)
-    /* "bison/FParser.y":200  */
+  case 28: /* func_form: LEFT_PAREN FUNC IDENTIFIER parameter_list element RIGHT_PAREN  */
+  if (yyn == 28)
+    /* "bison/FParser.y":137  */
             { yyval = new Func(new Identifier(((String)(yystack.valueAt (3)))), ((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 58: /* lambda_form: LEFT_PAREN LAMBDA parameter_list element RIGHT_PAREN  */
-  if (yyn == 58)
-    /* "bison/FParser.y":205  */
+  case 29: /* lambda_form: LEFT_PAREN LAMBDA parameter_list element RIGHT_PAREN  */
+  if (yyn == 29)
+    /* "bison/FParser.y":142  */
             { yyval = new Lambda(((ListExpr)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 59: /* prog_form: LEFT_PAREN PROG parameter_list element_sequence RIGHT_PAREN  */
-  if (yyn == 59)
-    /* "bison/FParser.y":210  */
+  case 30: /* prog_form: LEFT_PAREN PROG parameter_list element_sequence RIGHT_PAREN  */
+  if (yyn == 30)
+    /* "bison/FParser.y":147  */
             { yyval = new Prog(((ListExpr)(yystack.valueAt (2))), ((ListExpr)(yystack.valueAt (1)))); };
   break;
 
 
-  case 60: /* cond_form: LEFT_PAREN COND element element RIGHT_PAREN  */
-  if (yyn == 60)
-    /* "bison/FParser.y":215  */
+  case 31: /* cond_form: LEFT_PAREN COND element element RIGHT_PAREN  */
+  if (yyn == 31)
+    /* "bison/FParser.y":152  */
             { yyval = new Cond(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1))), Optional.empty()); };
   break;
 
 
-  case 61: /* cond_form: LEFT_PAREN COND element element element RIGHT_PAREN  */
-  if (yyn == 61)
-    /* "bison/FParser.y":217  */
+  case 32: /* cond_form: LEFT_PAREN COND element element element RIGHT_PAREN  */
+  if (yyn == 32)
+    /* "bison/FParser.y":154  */
             { yyval = new Cond(((Expression)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), Optional.of(((Expression)(yystack.valueAt (1))))); };
   break;
 
 
-  case 62: /* while_form: LEFT_PAREN WHILE element element RIGHT_PAREN  */
-  if (yyn == 62)
-    /* "bison/FParser.y":222  */
+  case 33: /* while_form: LEFT_PAREN WHILE element element RIGHT_PAREN  */
+  if (yyn == 33)
+    /* "bison/FParser.y":159  */
             { yyval = new While(((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 63: /* return_form: LEFT_PAREN RETURN element RIGHT_PAREN  */
-  if (yyn == 63)
-    /* "bison/FParser.y":227  */
+  case 34: /* return_form: LEFT_PAREN RETURN element RIGHT_PAREN  */
+  if (yyn == 34)
+    /* "bison/FParser.y":164  */
             { yyval = new Return(((Expression)(yystack.valueAt (1)))); };
   break;
 
 
-  case 64: /* break_form: LEFT_PAREN BREAK RIGHT_PAREN  */
-  if (yyn == 64)
-    /* "bison/FParser.y":232  */
+  case 35: /* break_form: LEFT_PAREN BREAK RIGHT_PAREN  */
+  if (yyn == 35)
+    /* "bison/FParser.y":169  */
             { yyval = new Break(); };
   break;
 
 
-  case 65: /* parameter_list: LEFT_PAREN identifier_list_opt RIGHT_PAREN  */
-  if (yyn == 65)
-    /* "bison/FParser.y":237  */
+  case 36: /* parameter_list: LEFT_PAREN identifier_list_opt RIGHT_PAREN  */
+  if (yyn == 36)
+    /* "bison/FParser.y":174  */
                                                  { yyval = ((ListExpr)(yystack.valueAt (1))); };
   break;
 
 
-  case 66: /* identifier_list_opt: %empty  */
-  if (yyn == 66)
-    /* "bison/FParser.y":241  */
+  case 37: /* identifier_list_opt: %empty  */
+  if (yyn == 37)
+    /* "bison/FParser.y":178  */
              { yyval = new ListExpr(List.of()); };
   break;
 
 
-  case 67: /* identifier_list_opt: identifier_list  */
-  if (yyn == 67)
-    /* "bison/FParser.y":242  */
+  case 38: /* identifier_list_opt: identifier_list  */
+  if (yyn == 38)
+    /* "bison/FParser.y":179  */
                       { yyval = ((ListExpr)(yystack.valueAt (0))); };
   break;
 
 
-  case 68: /* identifier_list: IDENTIFIER  */
-  if (yyn == 68)
-    /* "bison/FParser.y":246  */
+  case 39: /* identifier_list: IDENTIFIER  */
+  if (yyn == 39)
+    /* "bison/FParser.y":183  */
                  { yyval = new ListExpr(List.of(new Identifier(((String)(yystack.valueAt (0)))))); };
   break;
 
 
-  case 69: /* identifier_list: identifier_list IDENTIFIER  */
-  if (yyn == 69)
-    /* "bison/FParser.y":247  */
+  case 40: /* identifier_list: identifier_list IDENTIFIER  */
+  if (yyn == 40)
+    /* "bison/FParser.y":184  */
                                  { yyval = append(((ListExpr)(yystack.valueAt (1))), new Identifier(((String)(yystack.valueAt (0))))); };
   break;
 
 
-  case 70: /* element_sequence: element  */
-  if (yyn == 70)
-    /* "bison/FParser.y":252  */
+  case 41: /* element_sequence: element  */
+  if (yyn == 41)
+    /* "bison/FParser.y":189  */
               { yyval = new ListExpr(List.of(((Expression)(yystack.valueAt (0))))); };
   break;
 
 
-  case 71: /* element_sequence: element_sequence element  */
-  if (yyn == 71)
-    /* "bison/FParser.y":253  */
+  case 42: /* element_sequence: element_sequence element  */
+  if (yyn == 42)
+    /* "bison/FParser.y":190  */
                                { yyval = append(((ListExpr)(yystack.valueAt (1))), ((Expression)(yystack.valueAt (0)))); };
   break;
 
 
-  case 72: /* arithmetic_call: LEFT_PAREN arithmetic_operator element element RIGHT_PAREN  */
-  if (yyn == 72)
-    /* "bison/FParser.y":259  */
-            { yyval = listWithHead(((Identifier)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
 
-
-  case 73: /* list_call: LEFT_PAREN list_unary_operator element RIGHT_PAREN  */
-  if (yyn == 73)
-    /* "bison/FParser.y":264  */
-            { yyval = listWithHead(((Identifier)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 74: /* list_call: LEFT_PAREN CONS element element RIGHT_PAREN  */
-  if (yyn == 74)
-    /* "bison/FParser.y":266  */
-            { yyval = listWithHead(new Identifier("cons"), ((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 75: /* comparison_call: LEFT_PAREN comparison_operator element element RIGHT_PAREN  */
-  if (yyn == 75)
-    /* "bison/FParser.y":271  */
-            { yyval = listWithHead(((Identifier)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 76: /* predicate_call: LEFT_PAREN predicate_operator element RIGHT_PAREN  */
-  if (yyn == 76)
-    /* "bison/FParser.y":276  */
-            { yyval = listWithHead(((Identifier)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 77: /* logical_call: LEFT_PAREN logical_operator element element RIGHT_PAREN  */
-  if (yyn == 77)
-    /* "bison/FParser.y":281  */
-            { yyval = listWithHead(((Identifier)(yystack.valueAt (3))), ((Expression)(yystack.valueAt (2))), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 78: /* logical_call: LEFT_PAREN NOT element RIGHT_PAREN  */
-  if (yyn == 78)
-    /* "bison/FParser.y":283  */
-            { yyval = listWithHead(new Identifier("not"), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-  case 79: /* eval_call: LEFT_PAREN EVAL element RIGHT_PAREN  */
-  if (yyn == 79)
-    /* "bison/FParser.y":288  */
-            { yyval = listWithHead(new Identifier("eval"), ((Expression)(yystack.valueAt (1)))); };
-  break;
-
-
-
-/* "app/src/main/java/ru/lapolitia/parser/FParser.java":1148  */
+/* "app/src/main/java/ru/lapolitia/parser/FParser.java":762  */
 
         default: break;
       }
@@ -1556,29 +1170,24 @@ public class FParser
     return yyvalue == yytable_ninf_;
   }
 
-  private static final short yypact_ninf_ = -30;
-  private static final short yytable_ninf_ = -1;
+  private static final byte yypact_ninf_ = -24;
+  private static final byte yytable_ninf_ = -1;
 
 /* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
    STATE-NUM.  */
-  private static final short[] yypact_ = yypact_init();
-  private static final short[] yypact_init()
+  private static final byte[] yypact_ = yypact_init();
+  private static final byte[] yypact_init()
   {
-    return new short[]
+    return new byte[]
     {
-      21,    99,    32,   -30,   -30,   -30,   -30,   -30,     3,   -30,
-     -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,
-     -30,   -30,   -30,   -30,   -30,   -30,   -30,    21,   -14,   -13,
-      -7,    -7,    21,    21,    21,    10,    21,   -30,   -30,   -30,
-     -30,   -30,   -30,    21,   -30,   -30,   -30,   -30,   -30,   -30,
-     -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,    21,
-     -30,    21,    21,    21,    21,    21,    11,    21,   -30,   -30,
-     -30,   -30,   -30,    13,    21,    -7,    12,    21,    21,    21,
-      21,    14,   -30,    15,    21,    29,    21,    30,    21,    43,
-      21,   -30,   -30,   -30,    45,    21,   -30,    51,    49,    54,
-     -30,    -5,   130,    55,   -30,   -30,    56,   -30,    57,   -30,
-      58,   -30,    60,   -30,    61,   -30,   -30,   -30,   -30,   -30,
-     -30,    66,   -30,   -30,   -30,   -30,   -30,   -30,   -30
+      -6,    62,    -6,   -24,   -24,   -24,   -24,   -24,    45,   -24,
+     -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,   -24,
+     -24,    -6,   -14,   -13,    -7,    -7,    -6,    -6,    -6,     1,
+     -24,     3,    -6,   -24,   -24,   -24,     4,    -6,    -7,     2,
+      -6,    -6,    -6,    -6,     5,   -24,   -24,   -24,   -24,     8,
+      -6,   -24,     9,     6,    11,   -24,    70,    78,    15,   -24,
+     -24,    16,   -24,   -24,   -24,   -24,   -24,   -24,    17,   -24,
+     -24,   -24
     };
   }
 
@@ -1590,19 +1199,14 @@ public class FParser
   {
     return new byte[]
     {
-       0,    52,     0,    11,     8,     4,     9,    10,     0,     2,
-       5,     7,     6,    38,    39,    40,    41,    42,    43,    44,
-      45,    46,    47,    48,    49,    50,    51,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,    16,    17,    18,
-      19,    20,    21,     0,    22,    23,    24,    25,    26,    27,
-      28,    29,    30,    31,    32,    33,    34,    35,    36,     0,
-      54,     0,     0,     0,     0,     0,     0,    53,    12,    13,
-      15,     1,     3,     0,     0,     0,    66,     0,     0,     0,
-       0,     0,    64,     0,     0,     0,     0,     0,     0,     0,
-       0,    37,    55,    14,     0,     0,    68,     0,    67,     0,
-      70,     0,     0,     0,    63,    79,     0,    78,     0,    73,
-       0,    76,     0,    56,     0,    65,    69,    58,    59,    71,
-      60,     0,    62,    74,    72,    75,    77,    57,    61
+       0,    23,     0,    11,     8,     4,     9,    10,     0,     2,
+       5,     7,     6,    15,    16,    17,    18,    19,    20,    21,
+      22,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      25,     0,    24,    12,     1,     3,     0,     0,     0,    37,
+       0,     0,     0,     0,     0,    35,    14,    26,    13,     0,
+       0,    39,     0,    38,     0,    41,     0,     0,     0,    34,
+      27,     0,    36,    40,    29,    30,    42,    31,     0,    33,
+      28,    32
     };
   }
 
@@ -1612,10 +1216,8 @@ public class FParser
   {
     return new byte[]
     {
-     -30,   -30,    -1,   -30,   -30,   -30,    79,   -30,   -30,   -30,
-     -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,   -30,
-     -30,   -30,   -29,   -30,   -30,   -30,   -30,   -30,   -30,   -30,
-     -30,   -30
+     -24,   -24,    -1,   -24,   -24,   -24,   -24,   -24,   -24,   -24,
+     -24,   -24,   -24,   -24,   -24,   -24,   -23,   -24,   -24,   -24
     };
   }
 
@@ -1625,37 +1227,29 @@ public class FParser
   {
     return new byte[]
     {
-       0,     8,     9,    10,    11,    69,    61,    62,    63,    64,
-      65,    12,    66,    67,    13,    14,    15,    16,    17,    18,
-      19,    20,    77,    97,    98,   101,    21,    22,    23,    24,
-      25,    26
+       0,     8,     9,    10,    11,    12,    31,    32,    13,    14,
+      15,    16,    17,    18,    19,    20,    40,    52,    53,    56
     };
   }
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
    positive, shift that token.  If negative, reduce the rule whose
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
-  private static final short[] yytable_ = yytable_init();
-  private static final short[] yytable_init()
+  private static final byte[] yytable_ = yytable_init();
+  private static final byte[] yytable_init()
   {
-    return new short[]
+    return new byte[]
     {
-      60,    68,    78,    71,    74,    75,    76,    72,     1,   118,
-       2,     3,     4,     5,     6,     7,     1,     0,     2,     3,
-       4,     5,     6,     7,    82,    91,    73,    93,   104,   105,
-      96,    79,    80,    81,     1,    83,     2,     3,     4,     5,
-       6,     7,    84,   107,   109,     1,    95,     2,     3,     4,
-       5,     6,     7,    37,    38,    39,    40,   111,    85,   113,
-      86,    87,    88,    89,    90,   115,    92,   116,   117,   122,
-     123,   124,   125,    94,   126,   127,    99,   100,   102,   103,
-     128,    70,     0,   106,     0,   108,     0,   110,     0,   112,
-       0,     0,     0,     0,   114,     0,     0,     0,     0,     0,
-     119,   121,    27,    28,    29,    30,    31,    32,    33,    34,
-      35,    36,     1,     0,     2,     3,     4,     5,     6,     7,
-      37,    38,    39,    40,    41,    42,    43,    44,    45,    46,
-      47,    48,    49,    50,    51,    52,    53,    54,    55,    56,
-      57,    58,    59,     1,   120,     2,     3,     4,     5,     6,
-       7
+      30,    33,    41,    37,    38,    39,     1,    35,     2,     3,
+       4,     5,     6,     7,    45,    50,    46,    48,    59,    51,
+      36,    60,    62,    63,    64,    42,    43,    44,    69,    70,
+      71,    47,     0,     0,     0,     0,    49,     0,     0,    54,
+      55,    57,    58,     0,     0,    34,     0,     0,     0,    61,
+       0,     0,     0,     0,     0,    66,    68,     1,     0,     2,
+       3,     4,     5,     6,     7,    21,    22,    23,    24,    25,
+      26,    27,    28,    29,     1,     0,     2,     3,     4,     5,
+       6,     7,     1,    65,     2,     3,     4,     5,     6,     7,
+       1,    67,     2,     3,     4,     5,     6,     7
     };
   }
 
@@ -1664,22 +1258,16 @@ private static final byte[] yycheck_ = yycheck_init();
   {
     return new byte[]
     {
-       1,     2,    31,     0,    18,    18,    13,     8,    13,    14,
-      15,    16,    17,    18,    19,    20,    13,    -1,    15,    16,
-      17,    18,    19,    20,    14,    14,    27,    14,    14,    14,
-      18,    32,    33,    34,    13,    36,    15,    16,    17,    18,
-      19,    20,    43,    14,    14,    13,    75,    15,    16,    17,
-      18,    19,    20,    21,    22,    23,    24,    14,    59,    14,
-      61,    62,    63,    64,    65,    14,    67,    18,    14,    14,
-      14,    14,    14,    74,    14,    14,    77,    78,    79,    80,
-      14,     2,    -1,    84,    -1,    86,    -1,    88,    -1,    90,
-      -1,    -1,    -1,    -1,    95,    -1,    -1,    -1,    -1,    -1,
-     101,   102,     3,     4,     5,     6,     7,     8,     9,    10,
-      11,    12,    13,    -1,    15,    16,    17,    18,    19,    20,
-      21,    22,    23,    24,    25,    26,    27,    28,    29,    30,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,    40,
-      41,    42,    43,    13,    14,    15,    16,    17,    18,    19,
-      20
+       1,     2,    25,    17,    17,    12,    12,     8,    14,    15,
+      16,    17,    18,    19,    13,    38,    13,    13,    13,    17,
+      21,    13,    13,    17,    13,    26,    27,    28,    13,    13,
+      13,    32,    -1,    -1,    -1,    -1,    37,    -1,    -1,    40,
+      41,    42,    43,    -1,    -1,     0,    -1,    -1,    -1,    50,
+      -1,    -1,    -1,    -1,    -1,    56,    57,    12,    -1,    14,
+      15,    16,    17,    18,    19,     3,     4,     5,     6,     7,
+       8,     9,    10,    11,    12,    -1,    14,    15,    16,    17,
+      18,    19,    12,    13,    14,    15,    16,    17,    18,    19,
+      12,    13,    14,    15,    16,    17,    18,    19
     };
   }
 
@@ -1690,19 +1278,14 @@ private static final byte[] yycheck_ = yycheck_init();
   {
     return new byte[]
     {
-       0,    13,    15,    16,    17,    18,    19,    20,    45,    46,
-      47,    48,    55,    58,    59,    60,    61,    62,    63,    64,
-      65,    70,    71,    72,    73,    74,    75,     3,     4,     5,
-       6,     7,     8,     9,    10,    11,    12,    21,    22,    23,
-      24,    25,    26,    27,    28,    29,    30,    31,    32,    33,
-      34,    35,    36,    37,    38,    39,    40,    41,    42,    43,
-      46,    50,    51,    52,    53,    54,    56,    57,    46,    49,
-      50,     0,    46,    46,    18,    18,    13,    66,    66,    46,
-      46,    46,    14,    46,    46,    46,    46,    46,    46,    46,
-      46,    14,    46,    14,    46,    66,    18,    67,    68,    46,
-      46,    69,    46,    46,    14,    14,    46,    14,    46,    14,
-      46,    14,    46,    14,    46,    14,    18,    14,    14,    46,
-      14,    46,    14,    14,    14,    14,    14,    14,    14
+       0,    12,    14,    15,    16,    17,    18,    19,    21,    22,
+      23,    24,    25,    28,    29,    30,    31,    32,    33,    34,
+      35,     3,     4,     5,     6,     7,     8,     9,    10,    11,
+      22,    26,    27,    22,     0,    22,    22,    17,    17,    12,
+      36,    36,    22,    22,    22,    13,    13,    22,    13,    22,
+      36,    17,    37,    38,    22,    22,    39,    22,    22,    13,
+      13,    22,    13,    17,    13,    13,    22,    13,    22,    13,
+      13,    13
     };
   }
 
@@ -1712,14 +1295,11 @@ private static final byte[] yycheck_ = yycheck_init();
   {
     return new byte[]
     {
-       0,    44,    45,    45,    46,    46,    46,    46,    47,    47,
-      47,    47,    48,    48,    48,    49,    50,    50,    50,    50,
-      51,    51,    52,    52,    52,    52,    52,    52,    53,    53,
-      53,    53,    53,    53,    54,    54,    54,    55,    55,    55,
-      55,    55,    55,    55,    55,    55,    55,    55,    55,    55,
-      55,    55,    56,    56,    57,    57,    58,    59,    60,    61,
-      62,    62,    63,    64,    65,    66,    67,    67,    68,    68,
-      69,    69,    70,    71,    71,    72,    73,    74,    74,    75
+       0,    20,    21,    21,    22,    22,    22,    22,    23,    23,
+      23,    23,    24,    24,    25,    25,    25,    25,    25,    25,
+      25,    25,    25,    26,    26,    27,    27,    28,    29,    30,
+      31,    32,    32,    33,    34,    35,    36,    37,    37,    38,
+      38,    39,    39
     };
   }
 
@@ -1730,13 +1310,10 @@ private static final byte[] yycheck_ = yycheck_init();
     return new byte[]
     {
        0,     2,     1,     2,     1,     1,     1,     1,     1,     1,
-       1,     1,     2,     2,     4,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     1,     3,     1,     1,
-       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     0,     1,     1,     2,     5,     6,     5,     5,
-       5,     6,     5,     4,     3,     3,     0,     1,     1,     2,
-       1,     2,     5,     4,     5,     5,     4,     5,     4,     4
+       1,     1,     2,     4,     3,     1,     1,     1,     1,     1,
+       1,     1,     1,     0,     1,     1,     2,     5,     6,     5,
+       5,     5,     6,     5,     4,     3,     3,     0,     1,     1,
+       2,     1,     2
     };
   }
 
@@ -1748,7 +1325,7 @@ private static final byte[] yycheck_ = yycheck_init();
   private static final SymbolKind yytranslate_(int t)
   {
     // Last valid token kind.
-    int code_max = 298;
+    int code_max = 274;
     if (t <= 0)
       return SymbolKind.S_YYEOF;
     else if (t <= code_max)
@@ -1788,17 +1365,15 @@ private static final byte[] yycheck_ = yycheck_init();
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
-      15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
-      25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
-      35,    36,    37,    38,    39,    40,    41,    42,    43
+      15,    16,    17,    18,    19
     };
   }
 
 
-  private static final int YYLAST_ = 150;
+  private static final int YYLAST_ = 97;
   private static final int YYEMPTY_ = -2;
-  private static final int YYFINAL_ = 71;
-  private static final int YYNTOKENS_ = 44;
+  private static final int YYFINAL_ = 34;
+  private static final int YYNTOKENS_ = 20;
 
 /* Unqualified %code blocks.  */
 /* "bison/FParser.y":31  */
@@ -1807,13 +1382,6 @@ private static final byte[] yycheck_ = yycheck_init();
 
     public Program getAstRoot() {
         return astRoot;
-    }
-
-    private static ListExpr listWithHead(Identifier head, Expression... arguments) {
-        List<Expression> elements = new ArrayList<>();
-        elements.add(head);
-        elements.addAll(List.of(arguments));
-        return new ListExpr(elements);
     }
 
     private static ListExpr append(ListExpr list, Expression expression) {
@@ -1829,8 +1397,8 @@ private static final byte[] yycheck_ = yycheck_init();
     }
 
 
-/* "app/src/main/java/ru/lapolitia/parser/FParser.java":1833  */
+/* "app/src/main/java/ru/lapolitia/parser/FParser.java":1401  */
 
 }
-/* "bison/FParser.y":291  */
+/* "bison/FParser.y":193  */
 
