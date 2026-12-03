@@ -63,7 +63,7 @@ public abstract class AbstractAstVisitor implements AstVisitor {
 
     @Override
     public void visitProg(Prog expression) {
-        expression.locals().accept(this);
+        expression.locals().forEach(binding -> binding.init().ifPresent(init -> init.accept(this)));
         expression.body().accept(this);
     }
 

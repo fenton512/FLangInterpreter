@@ -7,7 +7,7 @@
 
 // a nested local binding shadows the global value
 (func shadowValue (value)
-    (prog (value)
+    (prog ((value value))
         ((setq value 20)
-         value)))
-(shadowValue value)
+         (return value))))
+(shadowValue value) // 20

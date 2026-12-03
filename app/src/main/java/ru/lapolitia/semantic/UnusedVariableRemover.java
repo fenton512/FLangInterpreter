@@ -11,6 +11,7 @@ import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Identifier;
 import ru.lapolitia.ast.Lambda;
 import ru.lapolitia.ast.ListExpr;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.NullLiteral;
 import ru.lapolitia.ast.NumberLiteral;
 import ru.lapolitia.ast.Prog;
@@ -26,31 +27,41 @@ public final class UnusedVariableRemover extends AbstractAstTransformer {
         usedNames = collectUsedNames(expression);
         List<Expression> transformed =
                 expression.expressions().stream().map(this::transform).toList();
-        return new Program(filterSequence(transformed));
+        return new Program(filterSequence(transformed), expression.position());
     }
 
     @Override
     public Expression transformListExpr(ListExpr expression) {
         List<Expression> transformed = expression.elements().stream().map(this::transform).toList();
         if (AstShapes.isApplication(new ListExpr(transformed))) {
-            return new ListExpr(transformed);
+            return new ListExpr(transformed, expression.position());
         }
-        return new ListExpr(filterSequence(transformed));
+        return new ListExpr(filterSequence(transformed), expression.position());
     }
 
     @Override
     public Expression transformProg(Prog expression) {
-        List<Expression> transformedLocals =
-                expression.locals().elements().stream().map(this::transform).toList();
-        ListExpr body = (ListExpr) transform(expression.body());
-        List<Expression> remainingLocals =
-                transformedLocals.stream()
-                        .filter(
-                                local ->
-                                        !(local instanceof Identifier identifier)
-                                                || usedNames.contains(identifier.name()))
+        // Locals with side-effecting initializers are kept: dropping them could discard the
+        // side effects. Bare or safely-initialized unused locals are removed as before.
+        List<LocalBinding> remainingLocals =
+                expression.locals().stream()
+                        .filter(binding -> isNeeded(binding))
+                        .map(
+                                binding ->
+                                        new LocalBinding(
+                                                binding.name(),
+                                                binding.init().map(this::transform),
+                                                binding.position()))
                         .toList();
-        return new Prog(new ListExpr(remainingLocals), body);
+        ListExpr body = (ListExpr) transform(expression.body());
+        return new Prog(remainingLocals, body, expression.position());
+    }
+
+    private boolean isNeeded(LocalBinding binding) {
+        if (usedNames.contains(binding.name().name())) {
+            return true;
+        }
+        return binding.init().isPresent() && !isSafeValue(binding.init().get());
     }
 
     private List<Expression> filterSequence(List<Expression> expressions) {
@@ -110,6 +121,10 @@ public final class UnusedVariableRemover extends AbstractAstTransformer {
 
         @Override
         public void visitProg(Prog expression) {
+            // Names referenced only by initializers still count as used.
+            expression
+                    .locals()
+                    .forEach(binding -> binding.init().ifPresent(init -> init.accept(this)));
             expression.body().accept(this);
         }
 

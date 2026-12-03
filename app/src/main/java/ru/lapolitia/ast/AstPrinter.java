@@ -1,5 +1,6 @@
 package ru.lapolitia.ast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class AstPrinter {
@@ -35,7 +36,15 @@ public final class AstPrinter {
         if (expression instanceof Lambda lambda) {
             return List.of(lambda.parameters(), lambda.body());
         }
-        if (expression instanceof Prog prog) return List.of(prog.locals(), prog.body());
+        if (expression instanceof Prog prog) {
+            List<Expression> children = new ArrayList<>();
+            for (LocalBinding binding : prog.locals()) {
+                children.add(binding.name());
+                binding.init().ifPresent(children::add);
+            }
+            children.add(prog.body());
+            return children;
+        }
         if (expression instanceof Cond cond) {
             return cond.alternative()
                     .map(alternative -> List.of(cond.condition(), cond.consequent(), alternative))

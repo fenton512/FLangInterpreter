@@ -78,9 +78,9 @@ class OptimizerEquivalenceTest {
                 """
                 (setq dead 0)
                 (setq live 2)
-                (prog (dead live)
-                    ((setq dead 1)
-                     live))
+                (prog ((dead 0) (live 2))
+                    (return ((setq dead 1)
+                             live)))
                 """;
         Program original = parse(source);
         Program optimized = optimize(original);
@@ -95,10 +95,10 @@ class OptimizerEquivalenceTest {
                 """
                 (setq dead 0)
                 (setq live 2)
-                (prog (dead live)
-                    ((plus live 0)
-                     (setq dead 1)
-                     live))
+                (prog ((dead 0) (live 2))
+                    (return ((plus live 0)
+                             (setq dead 1)
+                             live)))
                 """;
         Program original = parse(source);
         Program optimized = optimize(original);

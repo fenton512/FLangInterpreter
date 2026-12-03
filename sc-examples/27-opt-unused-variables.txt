@@ -13,7 +13,8 @@
      (lambda () captured)))
 
 (setq live 1)
-(prog (dead live)
-    ((setq dead 1)
-     (setq live 2)
-     live))
+(prog ((dead 0) live)
+    (setq dead 1)
+    (setq live 2)
+    (return live)) // 2
+live // 1

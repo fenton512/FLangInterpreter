@@ -6,6 +6,7 @@ import ru.lapolitia.ast.Break;
 import ru.lapolitia.ast.Expression;
 import ru.lapolitia.ast.Func;
 import ru.lapolitia.ast.Lambda;
+import ru.lapolitia.ast.LocalBinding;
 import ru.lapolitia.ast.Prog;
 import ru.lapolitia.ast.Program;
 import ru.lapolitia.ast.Return;
@@ -39,7 +40,11 @@ public final class ContextVisitor extends AbstractAstVisitor {
 
     @Override
     public void visitProg(Prog expression) {
-        expression.locals().accept(this);
+        // Initializers run in the enclosing context: return/break in them are only valid where
+        // the enclosing context allows them.
+        for (LocalBinding binding : expression.locals()) {
+            binding.init().ifPresent(init -> init.accept(this));
+        }
         visitExistingReturnContext(expression.body());
     }
 
@@ -54,7 +59,9 @@ public final class ContextVisitor extends AbstractAstVisitor {
     @Override
     public void visitReturn(Return expression) {
         if (returnDepth == 0) {
-            errors.add(new SemanticError("return used outside a function or prog"));
+            errors.add(
+                    new SemanticError(
+                            "return used outside a function or prog", expression.position()));
         }
         expression.value().accept(this);
     }
@@ -62,7 +69,7 @@ public final class ContextVisitor extends AbstractAstVisitor {
     @Override
     public void visitBreak(Break expression) {
         if (loopDepth == 0) {
-            errors.add(new SemanticError("break used outside a while loop"));
+            errors.add(new SemanticError("break used outside a while loop", expression.position()));
         }
     }
 

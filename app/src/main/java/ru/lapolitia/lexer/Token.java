@@ -26,7 +26,21 @@ public class Token {
         return literal;
     }
 
+    @Override
     public String toString() {
-        return type + " " + source + " " + getLiteral();
+        StringBuilder output = new StringBuilder(type.toString());
+        if (!source.isEmpty()) {
+            output.append(' ').append(source);
+        }
+        if (type == TokenType.NUMBER && literal instanceof NumberToken number) {
+            output.append(" = ")
+                    .append(
+                            number.isInt()
+                                    ? Long.toString((long) number.value())
+                                    : Double.toString(number.value()));
+        } else if (literal instanceof Boolean bool) {
+            output.append(" = ").append(bool);
+        }
+        return output.toString();
     }
 }

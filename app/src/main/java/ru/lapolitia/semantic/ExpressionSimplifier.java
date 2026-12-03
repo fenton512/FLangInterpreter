@@ -65,7 +65,7 @@ public final class ExpressionSimplifier extends AbstractAstTransformer {
                         case MULTIPLY -> leftValue * rightValue;
                         case DIVIDE -> leftValue / rightValue;
                     };
-            return new NumberLiteral(result, true);
+            return new NumberLiteral(result, true, original.position());
         }
 
         double result =
@@ -75,7 +75,7 @@ public final class ExpressionSimplifier extends AbstractAstTransformer {
                     case MULTIPLY -> left.value() * right.value();
                     case DIVIDE -> left.value() / right.value();
                 };
-        return new NumberLiteral(result, false);
+        return new NumberLiteral(result, false, original.position());
     }
 
     private Expression simplifyEquality(
@@ -90,7 +90,7 @@ public final class ExpressionSimplifier extends AbstractAstTransformer {
         if (equal == null) {
             return original;
         }
-        return new BooleanLiteral(negate ? !equal : equal);
+        return new BooleanLiteral(negate ? !equal : equal, original.position());
     }
 
     private Expression simplifyComparison(
@@ -108,7 +108,7 @@ public final class ExpressionSimplifier extends AbstractAstTransformer {
                     case GREATER -> left.value() > right.value();
                     case GREATER_OR_EQUAL -> left.value() >= right.value();
                 };
-        return new BooleanLiteral(result);
+        return new BooleanLiteral(result, original.position());
     }
 
     private Expression simplifyLogical(
@@ -125,14 +125,14 @@ public final class ExpressionSimplifier extends AbstractAstTransformer {
                     case OR -> left.value() || right.value();
                     case XOR -> left.value() ^ right.value();
                 };
-        return new BooleanLiteral(result);
+        return new BooleanLiteral(result, original.position());
     }
 
     private Expression simplifyNot(List<Expression> arguments, Expression original) {
         if (arguments.size() != 1 || !(arguments.get(0) instanceof BooleanLiteral value)) {
             return original;
         }
-        return new BooleanLiteral(!value.value());
+        return new BooleanLiteral(!value.value(), original.position());
     }
 
     private Boolean literalEquality(Expression left, Expression right) {

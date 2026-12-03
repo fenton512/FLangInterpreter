@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import ru.lapolitia.ast.Program;
 import ru.lapolitia.lexer.Scanner;
+import ru.lapolitia.lexer.Token;
 
 public class Parser {
     private final Scanner scanner;
@@ -17,6 +18,11 @@ public class Parser {
 
     public List<String> getErrors() {
         return scanner.getErrors();
+    }
+
+    /** Tokens scanned for the source, including EOF when the scan completed. */
+    public List<Token> getTokens() {
+        return scanner.getTokens();
     }
 
     public boolean hasErrors() {

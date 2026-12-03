@@ -8,7 +8,7 @@
 (plus arg1 arg2) // 30
 
 (func shadowingTestv2 (arg1)
-  (prog (arg1)
+  (prog ((arg1 arg1) arg2)
   (
     (setq arg2 5)
     (return (plus arg1 arg2))

@@ -1,0 +1,18 @@
+(func my-plus (a b) (plus a b))
+(setq transformations '(my-plus plus divide))
+
+(setq a 0)
+(while (islist transformations)
+    (
+        (setq cur (head transformations))
+        (setq transformations (tail transformations))
+        (setq a (cur a 10))
+    )
+)
+a
+(eval a)
+
+
+// (setq a (eval ((eval 'cur) a 10)))
+// (setq a ((eval 'cur) a 10))
+// (setq a (cur a 10))

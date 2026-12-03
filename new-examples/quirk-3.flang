@@ -1,0 +1,5 @@
+(setq funcs 'plus)
+(setq p 'plus)
+(eval ((eval 'p) 1 2))
+
+(eval (p (p (p 1 1)1)1))

@@ -1,0 +1,11 @@
+(setq list-sigmas (1 2 3 4 5))
+
+(setq a 0)
+(while (islist list-sigmas) 
+    (
+        (setq a (plus a (head list-sigmas)))
+        (setq list-sigmas (tail list-sigmas))
+    )
+)
+list-sigmas
+a
