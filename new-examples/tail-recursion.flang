@@ -1,0 +1,7 @@
+(func count-to (from to)
+    (cond (greatereq from to) from
+        (count-to (plus 1 from) to)
+    )
+)
+
+(count-to 1 100000)
