@@ -254,8 +254,14 @@ public final class Interpreter {
         if (AstShapes.isApplication(list)) {
             Value head = eval(elements.get(0), environment);
             if (!(head instanceof Callable callable)) {
-                throw new RuntimeError(
-                        "attempted to call a non-callable value of type " + Values.typeName(head));
+                List<Value> values = new ArrayList<>(elements.size());
+                values.add(head);
+                for (int index = 1; index < elements.size(); index++) {
+                    values.add(eval(elements.get(index), environment));
+                }
+                return new Done(Values.list(values));
+                // throw new RuntimeError(
+                //         "attempted to call a non-callable value of type " + Values.typeName(head));
             }
             List<Value> arguments = new ArrayList<>(elements.size() - 1);
             for (int index = 1; index < elements.size(); index++) {

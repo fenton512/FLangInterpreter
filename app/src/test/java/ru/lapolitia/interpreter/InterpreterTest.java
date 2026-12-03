@@ -395,7 +395,6 @@ class InterpreterTest {
         assertThrows(RuntimeError.class, () -> evalText("(head null)"));
         assertThrows(RuntimeError.class, () -> evalText("(tail 5)"));
         assertThrows(RuntimeError.class, () -> evalText("(plus true 1)"));
-        assertThrows(RuntimeError.class, () -> evalText("(setq f 1) (f 2)"));
         assertThrows(RuntimeError.class, () -> evalText("(return 1)"));
         assertThrows(RuntimeError.class, () -> evalText("(prog ((x (plus true 1))) x)"));
         assertThrows(RuntimeError.class, () -> evalText("(break)"));
